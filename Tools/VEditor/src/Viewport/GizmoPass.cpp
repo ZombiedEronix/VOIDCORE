@@ -50,7 +50,7 @@ namespace VEditor::Rendering
 
         desc.topology = PrimitiveTopology::LineList;
         desc.rasterizer.cullMode = CullMode::None;
-        desc.depth.testEnable = false;
+        desc.depth.testEnable = true;
         desc.depth.writeEnable = false;
 
         desc.blend[0].enable = true;
@@ -60,7 +60,7 @@ namespace VEditor::Rendering
 
         desc.colorTargetCount = 1;
         desc.colorFormats[0] = Format::RGBA8_UNORM;
-        desc.depthFormat = Format::Unknown;
+        desc.depthFormat = Format::D24_UNORM_S8_UINT;
         desc.debugName = "GizmoLinePipeline";
 
         linePipeline = GetDevice().CreatePipeline(desc);
@@ -75,6 +75,8 @@ namespace VEditor::Rendering
             return;
         }
 
+        ITexture *depthTex = renderer->GetRenderTargetTexture("GBuffer_Depth");
+
         EnsureBuffer(verts.size());
         cmd->UpdateBuffer(vertexBuffer.get(), verts.data(), verts.size() * sizeof(GizmoVertex));
 
@@ -83,7 +85,9 @@ namespace VEditor::Rendering
         pass.colorCount = 1;
         pass.colors[0].texture = renderer->GetRenderTargetTexture("GBuffer_RenderResult");
         pass.colors[0].loadOp = LoadOp::Load;
-        pass.hasDepth = false;
+        pass.hasDepth = true;
+        pass.depth.texture = depthTex;
+        pass.depth.loadOp = LoadOp::Load;
 
         cmd->BeginRenderPass(pass);
         cmd->SetPipeline(linePipeline.get());

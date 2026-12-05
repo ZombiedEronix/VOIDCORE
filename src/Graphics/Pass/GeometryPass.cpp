@@ -56,10 +56,10 @@ namespace VoidCore::Rendering::Deferred
         geomPass.colors[0].clearColor[3] = 1.0f;
 
         geomPass.colors[1].texture = gNormalTexture.get();
-        geomPass.colors[1].loadOp = LoadOp::DontCare;
-        geomPass.colors[1].clearColor[0] = 0.1f;
-        geomPass.colors[1].clearColor[1] = 0.1f;
-        geomPass.colors[1].clearColor[2] = 0.1f;
+        geomPass.colors[1].loadOp = LoadOp::Clear;
+        geomPass.colors[1].clearColor[0] = 0.5f;
+        geomPass.colors[1].clearColor[1] = 0.5f;
+        geomPass.colors[1].clearColor[2] = 1.0f;
         geomPass.colors[1].clearColor[3] = 1.0f;
 
         geomPass.hasDepth = true;

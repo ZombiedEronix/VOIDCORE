@@ -13,7 +13,7 @@ void main() {
     viewPos = vec4(viewPos.xy, -1.0, 0.0);
     ViewDir = (U_InvView * viewPos).xyz;
 
-    gl_Position = vec4(x, y, 0.9999, 1.0);
+    gl_Position = vec4(x, y, 1.0, 1.0);
 }
 
 #section fragment
@@ -31,11 +31,17 @@ void main() {
     vec3 dir = normalize(ViewDir);
     float y = dir.y;
 
+    vec3 zenith = vec3(0.15, 0.4, 0.85);
+    vec3 horizon = vec3(0.65, 0.75, 0.9);
+    vec3 ground = vec3(0.2, 0.18, 0.16);
+
     vec3 finalColor;
     if (y > 0.0) {
-        finalColor = mix(HorizonColor.rgb, ZenithColor.rgb, y);
+        float factor = pow(y, 0.5);
+        finalColor = mix(horizon, zenith, factor);
     } else {
-        finalColor = mix(HorizonColor.rgb, GroundColor.rgb, -y);
+        float factor = pow(-y, 0.4);
+        finalColor = mix(horizon, ground, factor);
     }
 
     FragColor = vec4(finalColor, 1.0);

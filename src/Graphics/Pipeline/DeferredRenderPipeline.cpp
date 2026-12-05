@@ -9,6 +9,7 @@
 #include "../Pass/PostProcessPass.hpp"
 #include "../Pass/PresentPass.hpp"
 #include "../Pass/UIPass.hpp"
+#include "../Pass/SkyboxPass.hpp"
 
 namespace VoidCore::Rendering::Deferred
 {
@@ -18,10 +19,11 @@ namespace VoidCore::Rendering::Deferred
     {
         AddPass(std::make_unique<GeometryPass>(), RenderPassEvent::BeforeGeometry);
         AddPass(std::make_unique<LightingPass>(), RenderPassEvent::AfterGeometry);
+        AddPass(std::make_unique<SkyboxPass>(), RenderPassEvent::BeforeUI);
         AddPass(std::make_unique<PostProcessPass>(), RenderPassEvent::BeforeUI);
         AddPass(std::make_unique<UIPass>(), RenderPassEvent::BeforeUI);
         AddPass(std::make_unique<PresentPass>(), RenderPassEvent::AfterUI);
-        
+
         Window::OnResize.Add([this](int width, int height) { OnResize(width, height); });
     }
 

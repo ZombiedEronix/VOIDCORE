@@ -8,6 +8,8 @@
 #include "Entity/Components/System/Camera.hpp"
 #include "Entity/Components/System/UI/UICanvas.hpp"
 #include "Entity/Components/System/UI/UIDocument.hpp"
+#include "Entity/Components/System/Lighting/Light.hpp"
+
 #include "UI/Elements.hpp"
 #include "Input/Input.hpp"
 
@@ -49,12 +51,14 @@ int main()
     camObj->AddComponent<Camera>();
     camObj->AddComponent<EditorController>()->cam = camObj;
 
-
     Ref<Mesh> mesh = ResourceManager::GetMesh("models/Cube.obj");
     Ref<Material> mat = ResourceManager::GetMaterial("materials/Lit.mat");
     Ref<GameObject> animatedObj = new GameObject();
-    MeshRenderer * meshr = animatedObj->AddComponent<MeshRenderer>();
-    Animator* animator = animatedObj->AddComponent<Animator>();
+    MeshRenderer *meshr = animatedObj->AddComponent<MeshRenderer>();
+    Animator *animator = animatedObj->AddComponent<Animator>();
+
+    Ref<GameObject> light = new GameObject();
+    light->AddComponent<Light>()->gameObject->transform->SetRotation(glm::vec3(-35,45,0));
 
     AnimationClip *clip = new AnimationClip();
     clip->duration = 2.0f;
@@ -74,7 +78,7 @@ int main()
     testObj->name = "TestObject";
     editorScene->AddGameObject(camObj);
     editorScene->AddGameObject(animatedObj);
-
+    editorScene->AddGameObject(light);
 
     SceneManager::LoadScene(editorScene, LoadSceneMode::Single);
     Window::Show();

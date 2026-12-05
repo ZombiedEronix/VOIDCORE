@@ -54,7 +54,7 @@ void main() {
 
     vec3 viewDir = normalize(camPos - fragPos);
 
-    vec3 ambient = vec3(0.02) * albedo;
+    vec3 ambient = vec3(0.6) * albedo;
     vec3 accumulatedLighting = vec3(0.0);
 
     int activeLights = min(U_LightCount, MAX_LIGHTS);
