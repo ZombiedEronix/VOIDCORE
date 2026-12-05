@@ -12,6 +12,7 @@
 #include "MaterialLoader.hpp"
 #include "Core/GarbageCollector/Ref.hpp"
 #include "Assets/AssetRegistry.hpp"
+#include "Font.hpp"
 
 class ResourceManager
 {

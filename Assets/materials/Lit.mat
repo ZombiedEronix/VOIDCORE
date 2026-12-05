@@ -1,7 +1,16 @@
-shader: shaders/Deferred/Lit
-pipeline: Lit
+shader: shaders/Deferred/Lit.vcsp
 
-textures:
+pipeline:
+  primitiveTopology: TriangleList
+  rasterizer:
+    cullMode: Back
+    frontFace: CounterClockwise
+  depth:
+    testEnable: true
+    writeEnable: true
+    compareOp: Less
+  blend:
+    - enable: false
 
 floats:
   roughness: 1.8

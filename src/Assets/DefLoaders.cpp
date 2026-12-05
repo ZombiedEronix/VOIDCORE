@@ -2,6 +2,11 @@
 #include "Shader.hpp"
 #include "Mesh.hpp"
 #include "Mesh/OBJ/OBJImporter.hpp"
+#include "MaterialLoader.hpp"
+#include "Assets/Texture.hpp"
+#include "Assets/Shader.hpp"
+#include "Entity/Material.hpp"
+#include "ResourceManager.h"
 
 REGISTER_ASSET_LOADER(Shader, ".vcsp", [](const VoidCore::Assets::File &file) -> Ref<Shader>
                       { return new Shader(file.GetData(), file.GetSize(), file.GetPath().c_str()); });
@@ -16,3 +21,15 @@ REGISTER_ASSET_LOADER(Mesh, ".obj", [](const VoidCore::Assets::File &file) -> Re
         return new Mesh(vertices, indices);
 
     return nullptr; });
+
+REGISTER_ASSET_LOADER(Material, ".mat", [](const VoidCore::Assets::File &file) -> Ref<Material>
+                      { return MaterialLoader::LoadYAML(
+                            file,
+                            [](const std::string &shaderPath) -> Ref<Shader>
+                            {
+                                return ResourceManager::Load<Shader>(shaderPath);
+                            },
+                            [](const std::string &texPath, bool srgb) -> Ref<Texture>
+                            {
+                                return ResourceManager::Load<Texture>(texPath);
+                            }); });

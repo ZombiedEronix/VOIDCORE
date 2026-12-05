@@ -6,15 +6,72 @@
 #include "Core/Debug.h"
 #include "Assets/VCSP/VCSP.hpp"
 #include <cstring>
+#include <algorithm>
+#include "Device/Reflect.hpp"
 
 using namespace VoidCore::RHI;
 
-void ReflectShaderStage(const void *spirvCode, size_t spirvSize, MaterialBuffer &outLayout)
+void ReflectShaderStage(const void *spirvCode, size_t spirvSize, MaterialBuffer &outLayout, std::vector<VoidCore::RHI::VertexAttribute> &outAttributes, std::vector<VoidCore::RHI::VertexBufferLayout> &outBuffers)
 {
     SpvReflectShaderModule module;
     if (spvReflectCreateShaderModule(spirvSize, spirvCode, &module) != SPV_REFLECT_RESULT_SUCCESS)
+    {
+        Debug::LogError("Shader: Failed to reflect SPIR-V module");
         return;
+    }
 
+    // LAYOUTS
+    if (module.shader_stage == SPV_REFLECT_SHADER_STAGE_VERTEX_BIT)
+    {
+        uint32_t inputCount = 0;
+        spvReflectEnumerateInputVariables(&module, &inputCount, nullptr);
+        std::vector<SpvReflectInterfaceVariable *> inputs(inputCount);
+        spvReflectEnumerateInputVariables(&module, &inputCount, inputs.data());
+
+        //=======================================================================
+
+        std::sort(inputs.begin(), inputs.end(), [](const auto *a, const auto *b)
+                  { return a->location < b->location; });
+
+        uint32_t vertexoffset = 0;
+        uint32_t instanceoffset = 0;
+
+        for (const auto *var : inputs)
+        {
+            if (var->decoration_flags & SPV_REFLECT_DECORATION_BUILT_IN)
+                continue;
+
+            VoidCore::RHI::Format fmt = VoidCore::RHI::ReflectUtils::SpvFormatToRHI(var->format);
+            uint32_t size = VoidCore::RHI::ReflectUtils::GetFormatStride(fmt);
+
+            if (var->type_description && var->type_description->op == SpvOpTypeMatrix)
+            {
+                uint32_t cols = var->type_description->traits.numeric.matrix.column_count;
+                for (uint32_t c = 0; c < cols; ++c)
+                {
+                    outAttributes.push_back({var->location + c, fmt, instanceoffset, 1});
+                    instanceoffset += size;
+                }
+            }
+            else if (fmt != VoidCore::RHI::Format::Unknown && size > 0)
+            {
+                outAttributes.push_back({var->location, fmt, vertexoffset, 0});
+                vertexoffset += size;
+            }
+        }
+
+        if (vertexoffset > 0)
+        {
+            outBuffers.push_back({vertexoffset, VoidCore::RHI::VertexInputRate::PerVertex});
+        }
+
+        if (instanceoffset > 0)
+        {
+            outBuffers.push_back({instanceoffset, VoidCore::RHI::VertexInputRate::PerInstance});
+        }
+    }
+
+    //=======================================================================
     uint32_t count = 0;
     spvReflectEnumerateDescriptorBindings(&module, &count, nullptr);
     std::vector<SpvReflectDescriptorBinding *> bindings(count);
@@ -83,7 +140,6 @@ Shader::Shader(const void *data, size_t byteSize, const char *debugName)
     d.codeSize = header->fsSize;
     fs = device.CreateShader(d);
 
-    ReflectShaderStage(fsCode, header->fsSize, materialLayout);
-    ReflectShaderStage(vsCode, header->vsSize, materialLayout);
+    ReflectShaderStage(fsCode, header->fsSize, materialLayout, vertexAttributes, vertexBuffers);
+    ReflectShaderStage(vsCode, header->vsSize, materialLayout, vertexAttributes, vertexBuffers);
 }
-

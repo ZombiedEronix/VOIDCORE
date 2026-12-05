@@ -6,10 +6,9 @@
 #include "Assets/Shader.hpp"
 #include "Assets/Texture.hpp"
 #include "Core/Debug.h"
-#include "UI/Structures/UIVertex.hpp"
-#include "Graphics/Resources/VertexLayouts.hpp"
 #include "Entity/Object.hpp"
 #include <cstring>
+#include "UI/Structures/Color.hpp"
 
 class Material : public Object
 {
@@ -47,63 +46,6 @@ public:
     }
 
     const Shader *GetShader() const { return shader; }
-
-    static VoidCore::RHI::VRef<VoidCore::RHI::IPipeline> CreateUIPipeline(const Shader *shader)
-    {
-        using namespace VoidCore::RHI;
-        GraphicsPipelineDesc d;
-        d.vertexShader = shader->GetVS();
-        d.fragmentShader = shader->GetFS();
-
-        d.vertexBuffers = {{sizeof(UIVertex), VertexInputRate::PerVertex}};
-        d.vertexAttributes = {
-            {0, Format::RG32_FLOAT, (uint32_t)offsetof(UIVertex, pos), 0},
-            {1, Format::RG32_FLOAT, (uint32_t)offsetof(UIVertex, uv), 0},
-            {2, Format::RGBA32_FLOAT, (uint32_t)offsetof(UIVertex, rect), 0},
-        };
-
-        d.depth.testEnable = false;
-        d.depth.writeEnable = false;
-        d.rasterizer.cullMode = CullMode::None;
-
-        d.blend[0].enable = true;
-        d.blend[0].srcColor = BlendFactor::SrcAlpha;
-        d.blend[0].dstColor = BlendFactor::OneMinusSrcAlpha;
-        d.blend[0].colorOp = BlendOp::Add;
-
-        d.blend[0].srcAlpha = BlendFactor::One;
-        d.blend[0].dstAlpha = BlendFactor::OneMinusSrcAlpha;
-        d.blend[0].alphaOp = BlendOp::Add;
-
-        d.colorTargetCount = 1;
-        d.colorFormats[0] = Format::RGBA8_UNORM;
-        d.depthFormat = Format::Unknown;
-        d.debugName = "UIMaterialPipeline";
-
-        return GetDevice().CreatePipeline(d);
-    }
-
-    static VoidCore::RHI::VRef<VoidCore::RHI::IPipeline> CreateLitPipeline(const Shader *shader)
-    {
-        using namespace VoidCore::RHI;
-        GraphicsPipelineDesc d;
-        d.vertexShader = shader->GetVS();
-        d.fragmentShader = shader->GetFS();
-
-        SetupMeshInputLayout(d);
-
-        d.colorTargetCount = 1;
-        d.colorFormats[0] = Format::RGBA8_UNORM;
-        d.depthFormat = Format::D24_UNORM_S8_UINT;
-
-        d.depth.testEnable = true;
-        d.depth.writeEnable = true;
-        d.depth.compareOp = CompareOp::Less;
-        d.rasterizer.cullMode = CullMode::Back;
-        d.debugName = "MeshMaterialPipeline";
-
-        return GetDevice().CreatePipeline(d);
-    }
 
     void SetTexture(uint32_t slot, Texture *tex)
     {

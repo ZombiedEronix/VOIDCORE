@@ -14,7 +14,7 @@ pkg_check_modules(SHADERC REQUIRED IMPORTED_TARGET shaderc)
 file(GLOB_RECURSE ENGINE_SOURCES "src/*.cpp" "src/*.c" "src/*.h" "libs/include/pugixml/pugixml.cpp")
 
 
-add_library(VOIDCORE STATIC
+add_library(VOIDCORE OBJECT
     ${ENGINE_SOURCES}
     ${SHADER_FILES}
     ${CMAKE_CURRENT_SOURCE_DIR}/libs/include/Tracy/TracyClient.cpp
