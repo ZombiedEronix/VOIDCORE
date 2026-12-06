@@ -8,11 +8,20 @@ find_package(SDL3 REQUIRED)
 find_package(yaml-cpp REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SHADERC REQUIRED IMPORTED_TARGET shaderc)
+#=================Jolt Physics=================#
+file(GLOB_RECURSE JOLT_SOURCES 
+    "libs/Jolt/Jolt/*.cpp"
+)
+add_library(Jolt STATIC ${JOLT_SOURCES})
+target_include_directories(Jolt PUBLIC 
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs"
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/Jolt"
+)
+target_compile_options(Jolt PRIVATE -march=native)
+#=================Jolt Physics=================#
 
 #=================================================================================
-
 file(GLOB_RECURSE ENGINE_SOURCES "src/*.cpp" "src/*.c" "src/*.h" "libs/include/pugixml/pugixml.cpp")
-
 
 add_library(VOIDCORE OBJECT
     ${ENGINE_SOURCES}
@@ -26,6 +35,8 @@ target_include_directories(VOIDCORE PUBLIC
     ${SHADERC_INCLUDE_DIRS}
     ThirdParty/SPIRV-Reflect
     include
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/Jolt
 )
 
 target_link_libraries(VOIDCORE PUBLIC
@@ -35,11 +46,12 @@ target_link_libraries(VOIDCORE PUBLIC
     SDL3::SDL3
     pthread
     dl
+    Jolt
 )
 
 #=================================================================================
 
-target_compile_definitions(VOIDCORE PRIVATE 
+target_compile_definitions(VOIDCORE PRIVATE
     STB_IMAGE_IMPLEMENTATION
 )
 
