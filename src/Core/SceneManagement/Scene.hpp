@@ -12,6 +12,11 @@ namespace VoidCore::Rendering
 	class Renderer;
 }
 
+namespace VoidCore::Physics
+{
+	class IPhysicsWorld;
+}
+
 namespace VoidCore::SceneManagement
 {
 	class Scene
@@ -31,5 +36,9 @@ namespace VoidCore::SceneManagement
 		/// @brief Collects render data from all visible objects and UI canvases.
 		/// @param renderer Reference to the active renderer.
 		void Render(Rendering::Renderer &renderer);
+
+		VoidCore::Physics::IPhysicsWorld *GetPhysicsWorld();
+	private:
+		VoidCore::Physics::IPhysicsWorld *physicsWorld;
 	};
 }

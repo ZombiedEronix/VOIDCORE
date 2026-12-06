@@ -2,12 +2,13 @@
 #include "Entity/Components/System/Lighting/Light.hpp"
 #include <Tracy/tracy/Tracy.hpp>
 #include "Graphics/Renderer.hpp"
+#include "Physics/IPhysicsWorld.hpp"
 #include <algorithm>
 
 class GameObject;
 
 using namespace VoidCore::Rendering;
-
+using namespace VoidCore::Physics;
 namespace VoidCore
 {
 	class Camera;
@@ -47,6 +48,11 @@ namespace VoidCore::SceneManagement
 				obj->LateUpdate();
 			}
 		}
+	}
+
+	VoidCore::Physics::IPhysicsWorld * Scene::GetPhysicsWorld()
+	{
+			return physicsWorld;
 	}
 
 	void Scene::Render(Renderer &renderer)
