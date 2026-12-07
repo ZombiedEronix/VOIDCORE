@@ -57,16 +57,15 @@ namespace VoidCore
         }
     }
 
-    bool Camera::IsPointInFrustum(const glm::vec3 &point)
+    bool Camera::IsPointInFrustum(const glm::vec3 &point, float radius)
     {
-        // mswnfpce todo: fix camera frustrum culling.
-        //    for (int i = 0; i < 6; ++i)
-        //  {
-        //    if (planes[i].x * point.x + planes[i].y * point.y + planes[i].z * point.z + planes[i].w < -17)
-        //  {
-        //    return false;
-        //  }
-        //  }
+        for (int i = 0; i < 6; ++i)
+        {
+            if (planes[i].x * point.x + planes[i].y * point.y + planes[i].z * point.z + planes[i].w < -radius)
+            {
+                return false;
+            }
+        }
         return true;
     }
 }

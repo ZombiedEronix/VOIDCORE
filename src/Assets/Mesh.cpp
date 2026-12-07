@@ -26,6 +26,27 @@ Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<uint32_t> &ind
 
     vertexCount = static_cast<int>(vertices.size());
     indexCount = static_cast<unsigned int>(indices.size());
+
+    boundingRadius = 0.0f;
+    if (!vertices.empty())
+    {
+        glm::vec3 minBox = vertices[0].position;
+        glm::vec3 maxBox = vertices[0].position;
+        for (const auto &v : vertices)
+        {
+            minBox = glm::min(minBox, v.position);
+            maxBox = glm::max(maxBox, v.position);
+        }
+        glm::vec3 center = (minBox + maxBox) * 0.5f;
+        for (const auto &v : vertices)
+        {
+            float dist = glm::distance(v.position, center);
+            if (dist > boundingRadius)
+            {
+                boundingRadius = dist;
+            }
+        }
+    }
 }
 
 int Mesh::GetVertexCount() const

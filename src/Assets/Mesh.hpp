@@ -14,8 +14,10 @@ public:
 
 	int GetVertexCount() const;
 	int GetIndexCount() const;
+	float GetBoundingRadius() const { return boundingRadius; }
 
 private:
 	int vertexCount = 0;
 	unsigned int indexCount = 0;
+	float boundingRadius = 0.0f;
 };

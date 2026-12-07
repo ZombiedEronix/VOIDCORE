@@ -88,13 +88,18 @@ namespace VoidCore::SceneManagement
 			if (activeCamera == nullptr)
 				continue;
 
-			if (!activeCamera->IsPointInFrustum(obj->transform->GetPosition()))
-			{
-				continue;
-			}
 			MeshRenderer *mr = obj->GetComponent<MeshRenderer>();
 			if (!mr || !mr->mesh || !mr->material)
 				continue;
+
+			glm::vec3 scale = obj->transform->GetScale();
+			float maxScale = std::max({scale.x, scale.y, scale.z});
+			float worldRadius = mr->mesh->GetBoundingRadius() * maxScale;
+
+			if (!activeCamera->IsPointInFrustum(obj->transform->GetPosition(), worldRadius))
+			{
+				continue;
+			}
 
 			renderer.Submit(mr->mesh, mr->material, obj->transform->WorldMatrix());
 		}

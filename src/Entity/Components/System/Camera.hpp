@@ -35,6 +35,6 @@ namespace VoidCore
 		glm::mat4 GetViewMatrix() const;
 		glm::mat4 GetProjectionMatrix() const;
 		glm::mat4 GetOrthoProjection() const;
-		bool IsPointInFrustum(const glm::vec3 &point);
+		bool IsPointInFrustum(const glm::vec3 &point, float radius = 0.0f);
 	};
 }
