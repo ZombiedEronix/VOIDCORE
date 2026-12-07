@@ -1,0 +1,32 @@
+name: Engine (Windows)
+
+
+on:
+  push:
+    branches: [ "dev", "main" ]
+  pull_request:
+    branches: [ "dev", "main" ]
+
+jobs:
+
+  build-windows:
+    name: Build (Windows / MSVC)
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Install SDL3 (Windows)
+      run: |
+        git clone -b main https://github.com/libsdl-org/SDL.git C:/SDL
+        cmake -B C:/SDL/build -S C:/SDL -DCMAKE_BUILD_TYPE=Release
+        cmake --build C:/SDL/build --config Release -j4
+        cmake --install C:/SDL/build --config Release
+
+    - name: Configure CMake
+      run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build
+      run: cmake --build build --config Release -j4
