@@ -1,6 +1,6 @@
 #pragma once
 #include "Core/GarbageCollector/Ref.hpp"
-#include "Entity/Components/System/UI/UICanvas.hpp"
+#include "UI/Components/UICanvas.hpp"
 
 class EditorController : public Behaviour
 {

@@ -1,6 +1,6 @@
 #pragma once
 #include "Entity/Components/Base/Behaviour.hpp"
-#include "Entity/Components/System/UI/UIDocument.hpp"
+#include "UIDocument.hpp"
 #include "UI/Elements.hpp"
 
 class UICanvas : public Behaviour

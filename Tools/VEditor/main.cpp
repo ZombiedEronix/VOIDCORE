@@ -6,8 +6,8 @@
 #include "Assets/ResourceManager.h"
 #include "Entity/GameObject.hpp"
 #include "Entity/Components/System/Camera.hpp"
-#include "Entity/Components/System/UI/UICanvas.hpp"
-#include "Entity/Components/System/UI/UIDocument.hpp"
+#include "UI/Components/UICanvas.hpp"
+#include "UI/Components/UIDocument.hpp"
 #include "Entity/Components/System/Lighting/Light.hpp"
 
 #include "UI/Elements.hpp"

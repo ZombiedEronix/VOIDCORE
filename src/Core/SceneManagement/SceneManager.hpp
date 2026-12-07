@@ -9,6 +9,11 @@ namespace VoidCore::Rendering
 	class Renderer;
 }
 
+namespace VoidCore::Core
+{
+	class Engine;
+}
+
 namespace VoidCore::SceneManagement
 {
 	class SceneManager
@@ -21,6 +26,9 @@ namespace VoidCore::SceneManagement
 		/// @param loadMode Mode determining how the scene is loaded.
 		static void LoadScene(Scene *obj, LoadSceneMode loadMode);
 
+		/// @brief Unloads the currently active scene and frees its resources.
+		static void UnloadScene();
+	private:
 		/// @brief Updates the active scene.
 		static void Update();
 
@@ -28,7 +36,6 @@ namespace VoidCore::SceneManagement
 		/// @param renderer Reference to the active renderer.
 		static void Render(Rendering::Renderer &renderer);
 
-		/// @brief Unloads the currently active scene and frees its resources.
-		static void UnloadScene();
+		friend class VoidCore::Core::Engine;
 	};
 }

@@ -109,6 +109,7 @@ namespace VoidCore::SceneManagement
 						 [](const UICanvas *a, const UICanvas *b)
 						 { return a->sortingOrder < b->sortingOrder; });
 
+		//!!
 		for (UICanvas *canvas : canvases)
 			canvas->Render(renderer.GetUIContext(), Window::GetWidth(), Window::GetHeight());
 		canvases.clear();

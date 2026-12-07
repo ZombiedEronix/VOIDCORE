@@ -2,55 +2,61 @@
 #include <vector>
 #include <memory>
 #include <string>
-#include <typeinfo>
 
 #include "Entity/Components/Base/Behaviour.hpp"
 #include "Entity/Components/Base/Component.hpp"
 #include "Entity/Components/System/Transform.hpp"
-#include "Tracy/tracy/Tracy.hpp"
 #include "Entity/Object.hpp"
 #include "GameObject.hpp"
 
-	class GameObject : public Object
-	{
-	private:
-	public:
-		Transform *transform;
-		std::vector<Component *> components;
+namespace VoidCore::SceneManagement
+{
+	class Scene;
+}
 
-		GameObject();
-		~GameObject();
-		void Update();
-		void LateUpdate();
+class GameObject : public Object
+{
+public:
+	Transform *transform;
+	std::vector<Component *> components;
 
-		GameObject *Clone() const override;
+	GameObject();
+	~GameObject();
 
-		template <typename T>
-		T *GetComponent() const;
-		template <typename T, typename... Args>
-		T *AddComponent(Args &&...args);
-	};
-
-	template <typename T, typename... Args>
-	T *GameObject::AddComponent(Args &&...args)
-	{
-		auto comp = new T(std::forward<Args>(args)...);
-
-		comp->gameObject = this;
-		components.push_back(comp);
-		comp->Awake();
-		return comp;
-	}
+	GameObject *Clone() const override;
 
 	template <typename T>
-	T *GameObject::GetComponent() const
+	T *GetComponent() const;
+	template <typename T, typename... Args>
+	T *AddComponent(Args &&...args);
+
+	friend class VoidCore::SceneManagement::Scene;
+
+private:
+	void Update();
+	void LateUpdate();
+};
+
+template <typename T, typename... Args>
+T *GameObject::AddComponent(Args &&...args)
+{
+	auto comp = new T(std::forward<Args>(args)...);
+
+	comp->gameObject = this;
+	components.push_back(comp);
+	comp->Awake();
+	return comp;
+}
+
+template <typename T>
+T *GameObject::GetComponent() const
+{
+	for (auto &comp : components)
 	{
-		for (auto &comp : components)
+		if (T *casted = dynamic_cast<T *>(comp))
 		{
-			if (T *casted = dynamic_cast<T *>(comp))
-			{
-				return casted;
-			}
+			return casted;
 		}
-		return nullptr;
 	}
+	return nullptr;
+}
