@@ -44,7 +44,7 @@ endif()
 #=================VULKAN=================
 if(WIN32)
     if(DEFINED ENV{VULKAN_SDK})
-        find_library(SHADERC_LIB NAMES shaderc_combined HINTS "$ENV{VULKAN_SDK}/Lib" REQUIRED)
+        find_library(SHADERC_LIB NAMES shaderc_shared HINTS "$ENV{VULKAN_SDK}/Lib" REQUIRED)
         add_library(shaderc_target UNKNOWN IMPORTED)
         set_target_properties(shaderc_target PROPERTIES
             IMPORTED_LOCATION "${SHADERC_LIB}"
@@ -57,13 +57,11 @@ else()
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(SHADERC REQUIRED IMPORTED_TARGET shaderc)
     add_library(shaderc_target ALIAS PkgConfig::SHADERC)
-
-
-    target_link_libraries(VOIDCORE PRIVATE
-        shaderc_target
-)
 endif()
+
+target_link_libraries(VOIDCORE PUBLIC shaderc_target)
 #=================VULKAN=================
+
 
 #=================YAML-CPP=================#
 target_include_directories(VOIDCORE PUBLIC
