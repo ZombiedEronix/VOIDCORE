@@ -4,7 +4,32 @@ project(VoidCore LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if(WIN32)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
+#=================VOIDCORE ENGINE=================
+file(GLOB_RECURSE ENGINE_SOURCES
+    "src/*.cpp"
+    "src/*.c"
+    "src/*.h"
+    "libs/pugixml/pugixml.cpp"
+    "libs/glad/*.h"
+)
+
+
+add_library(VOIDCORE OBJECT ${ENGINE_SOURCES})
+
+target_include_directories(VOIDCORE PUBLIC #!!
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/pugixml/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/glm 
+)
+#=================VOIDCORE ENGINE=================
+
+#=================GIT=================
 find_package(Git QUIET)
 if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
     execute_process( COMMAND ${GIT_EXECUTABLE} submodule update --init --recursive --depth 1 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} RESULT_VARIABLE GIT_SUBMOD_RESULT )
@@ -12,7 +37,11 @@ if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
         message(FATAL_ERROR "git submodule update --init --recursive failed with ${GIT_SUBMOD_RESULT}")
     endif()
 endif()
+#=================GIT=================
 
+
+
+#=================VULKAN=================
 if(WIN32)
     if(DEFINED ENV{VULKAN_SDK})
         find_library(SHADERC_LIB NAMES shaderc_combined HINTS "$ENV{VULKAN_SDK}/Lib" REQUIRED)
@@ -28,26 +57,51 @@ else()
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(SHADERC REQUIRED IMPORTED_TARGET shaderc)
     add_library(shaderc_target ALIAS PkgConfig::SHADERC)
-endif()
 
-add_subdirectory(libs/SDL3)
+
+    target_link_libraries(VOIDCORE PRIVATE
+        shaderc_target
+)
+endif()
+#=================VULKAN=================
 
 #=================YAML-CPP=================#
+target_include_directories(VOIDCORE PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/yaml-cpp/include
+)
+target_link_libraries(VOIDCORE PRIVATE
+    yaml-cpp
+)
+
 set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_INSTALL OFF CACHE BOOL "" FORCE)
 add_subdirectory(libs/yaml-cpp)
 #=================YAML-CPP=================#
 
+#=================LZ4=================#
+target_include_directories(VOIDCORE PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4/lib
+)
+
+add_library(lz4_static STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4/lib/lz4.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4/lib/lz4hc.c"
+)
+#=================LZ4=================#
+
 #=================Jolt Physics=================#
 file(GLOB_RECURSE JOLT_SOURCES 
-    "libs/Jolt/Jolt/*.cpp"
+"libs/Jolt/Jolt/*.cpp"
 )
+
 add_library(Jolt STATIC ${JOLT_SOURCES})
+
 target_include_directories(Jolt PUBLIC 
-    "${CMAKE_CURRENT_SOURCE_DIR}/libs"
-    "${CMAKE_CURRENT_SOURCE_DIR}/libs/Jolt"
+"${CMAKE_CURRENT_SOURCE_DIR}/libs/Jolt"
 )
+
+target_link_libraries(VOIDCORE PRIVATE Jolt )
 
 # if(MSVC)
 #     target_compile_options(Jolt PRIVATE /arch:AVX2) #/arch:AVX2
@@ -56,39 +110,54 @@ target_include_directories(Jolt PUBLIC
 # endif()
 #=================Jolt Physics=================#
 
-#=================================================================================
-file(GLOB_RECURSE ENGINE_SOURCES "src/*.cpp" "src/*.c" "src/*.h" "libs/include/pugixml/pugixml.cpp")
 
-add_library(VOIDCORE OBJECT
-    ${ENGINE_SOURCES}
-    ${SHADER_FILES}
+#=================TRACY=================
+option(TRACY_ENABLE "Enable Tracy profiler" OFF)
+
+add_library(Tracy OBJECT
     ${CMAKE_CURRENT_SOURCE_DIR}/libs/Tracy/public/TracyClient.cpp
 )
 
-target_include_directories(VOIDCORE PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/pugixml/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/Jolt
+target_include_directories(Tracy PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/libs/Tracy/public
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/glm
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/yaml-cpp/include
 )
+
+if(TRACY_ENABLE)
+    target_compile_definitions(Tracy PUBLIC TRACY_ENABLE)
+endif()
+
+if(WIN32)
+    target_link_libraries(Tracy PUBLIC secur32 ws2_32 dbghelp)
+endif()
+
+target_link_libraries(VOIDCORE PUBLIC Tracy)
+#=================TRACY=================
+
+#=================SDL3=================
+target_include_directories(VOIDCORE PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/SDL3/include
+)
+add_subdirectory(libs/SDL3)
 
 target_link_libraries(VOIDCORE PRIVATE
     SDL3::SDL3
-    Jolt
-    yaml-cpp
-    shaderc_target
 )
+#=================SDL3=================
 
+#=================GL=================
 if(WIN32)
-    target_link_libraries(VOIDCORE PRIVATE opengl32)
+    target_link_libraries(VOIDCORE PRIVATE opengl32 lz4_static)
 else()
-    target_link_libraries(VOIDCORE PRIVATE GL pthread dl lz4)
+    target_link_libraries(VOIDCORE PRIVATE GL pthread dl lz4_static)
 endif()
-target_compile_definitions(VOIDCORE PRIVATE STB_IMAGE_IMPLEMENTATION )
-#=================================================================================
+#=================GL=================
 
+#=================STB=================
+target_include_directories(VOIDCORE PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/stb/
+)
+target_compile_definitions(VOIDCORE PRIVATE STB_IMAGE_IMPLEMENTATION )
+#=================STB=================
 
 #=================BUILD ASSETS=================#
 function(voidcore_build_assets TARGET_NAME GAME_ASSETS_DIR)

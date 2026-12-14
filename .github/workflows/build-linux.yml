@@ -1,4 +1,4 @@
-name: Engine (Linux)
+name: Engine (Ubuntu)
 
 on:
   push:

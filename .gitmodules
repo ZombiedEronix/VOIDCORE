@@ -30,3 +30,6 @@
 	path = libs/SDL3
 	url = https://github.com/libsdl-org/SDL.git
 	shallow = true
+[submodule "libs/lz4"]
+	path = libs/lz4
+	url = https://github.com/lz4/lz4

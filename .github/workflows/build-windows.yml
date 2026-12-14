@@ -17,6 +17,13 @@ jobs:
         submodules: recursive
         submodules-depth: 1
 
+    - name: Install Vulkan SDK
+      if: env.VULKAN_SDK == ''
+      uses: humbletim/install-vulkan-sdk@main
+      with:
+        version: 1.4.309.0
+        cache: false
+
     - name: Configure CMake
       run: cmake -B build -S .
 
