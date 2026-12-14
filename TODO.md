@@ -63,3 +63,9 @@ UI
 
 Убрать Ref из кода так как он является std::shared_ptr заменить на сырые указатели
 
+
+Bugs
+{
+    [] - Fix bug with texture id 0
+    [] - When adding a component to an object that is already in the scene, the Awake method is not called.
+}

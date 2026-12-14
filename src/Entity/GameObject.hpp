@@ -19,7 +19,6 @@ class GameObject : public Object
 public:
 	Transform *transform;
 	std::vector<Component *> components;
-
 	GameObject();
 	~GameObject();
 
@@ -33,8 +32,15 @@ public:
 	friend class VoidCore::SceneManagement::Scene;
 
 private:
+
+	void Awake();
+	void Start();
+	void OnDestroy();
+
 	void Update();
 	void LateUpdate();
+
+	bool isDestroyed = false;
 };
 
 template <typename T, typename... Args>
@@ -44,7 +50,6 @@ T *GameObject::AddComponent(Args &&...args)
 
 	comp->gameObject = this;
 	components.push_back(comp);
-	comp->Awake();
 	return comp;
 }
 

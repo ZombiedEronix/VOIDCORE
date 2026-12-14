@@ -4,10 +4,10 @@
 namespace VoidCore::SceneManagement
 {
 	using namespace VoidCore::Rendering;
-	void SceneManager::LoadScene(Scene *obj, LoadSceneMode loadMode = LoadSceneMode::Single)
+	void SceneManager::LoadScene(Scene *scene, LoadSceneMode loadMode = LoadSceneMode::Single)
 	{
-		ZoneScopedN("Load Scene");
-		Debug::Log("Loading Scene : ", obj->name);
+		ZoneScopedN("Load Scene: " <- scene->name);
+		Debug::Log("Loading Scene : ", scene->name);
 
 		if (loadMode == LoadSceneMode::Additive)
 		{
@@ -20,7 +20,8 @@ namespace VoidCore::SceneManagement
 			UnloadScene();
 		}
 
-		currentScene = obj;
+		scene->Initialize();
+		currentScene = scene;
 	}
 
 	void SceneManager::Update()
@@ -43,7 +44,7 @@ namespace VoidCore::SceneManagement
 
 	void SceneManager::UnloadScene()
 	{
-		ZoneScopedN("SceneManager Unload Scene");
+		ZoneScopedN("Unload Scene:" <- currentScene->name);
 		if (currentScene != nullptr)
 		{
 			Debug::Log("Unloading Scene : ", currentScene->name);

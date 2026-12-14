@@ -20,13 +20,13 @@ jobs:
 
     - name: Install SDL3 (Windows)
       run: |
-        git clone -b main https://github.com/libsdl-org/SDL.git C:/SDL
-        cmake -B C:/SDL/build -S C:/SDL -DCMAKE_BUILD_TYPE=Release
+        git clone --depth 1 -b main https://github.com/libsdl-org/SDL.git C:/SDL
+        cmake -B C:/SDL/build -S C:/SDL -DCMAKE_INSTALL_PREFIX=C:/deps
         cmake --build C:/SDL/build --config Release -j4
         cmake --install C:/SDL/build --config Release
 
     - name: Configure CMake
-      run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+      run: cmake -B build -S . -DCMAKE_PREFIX_PATH=C:/deps
 
     - name: Build
       run: cmake --build build --config Release -j4

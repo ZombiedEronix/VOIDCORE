@@ -4,6 +4,9 @@
 #include "Graphics/Renderer.hpp"
 #include "Physics/IPhysicsWorld.hpp"
 #include <algorithm>
+#include "Core/EngineTime.h"
+
+#include "Physics/Jolt/JoltPhysicsWorld.hpp"
 
 class GameObject;
 
@@ -20,8 +23,14 @@ namespace VoidCore::SceneManagement
 	{
 		if (gameObject != nullptr)
 		{
-			gameObjects.push_back(gameObject);
+			pendingToadd.push_back(gameObject); //!!
 		}
+	}
+
+	void Scene::Initialize()
+	{
+		physicsWorld = new VoidCore::Physics::JoltBackend::JoltPhysicsWorld();
+		physicsWorld->Initialize();
 	}
 
 	/// @brief This method updates all GameObject's in scene.
@@ -29,30 +38,83 @@ namespace VoidCore::SceneManagement
 	{
 		ZoneScopedN("Update Scene");
 
-		if (gameObjects.empty())
-			return;
+		if (!pendingToadd.empty())
+		{
+			ZoneScopedN("Instantiate Objects");
+			auto toAdd = std::move(pendingToadd);
+			pendingToadd.clear();
 
-		{
-			ZoneScopedN("Objects Update()");
-			for (auto &obj : gameObjects)
+			for (auto &obj : toAdd)
 			{
-				ZoneTransientN(___objectZone, obj->name.c_str(), true);
-				obj->Update();
+				gameObjects.push_back(obj);
+				obj->Awake();
+				pendingToStart.push_back(obj);
 			}
 		}
+
+		if (!pendingToStart.empty())
 		{
-			ZoneScopedN("Objects LateUpdate()");
-			for (auto &obj : gameObjects)
+			ZoneScopedN("Objects Start()");
+			auto toStart = std::move(pendingToStart);
+			pendingToStart.clear();
+
+			for (auto &obj : toStart)
 			{
-				ZoneTransientN(___objectZone, obj->name.c_str(), true);
-				obj->LateUpdate();
+				if (!obj->isDestroyed)
+				{
+					obj->Start();
+				}
 			}
 		}
+
+		if (!gameObjects.empty())
+		{
+			{
+				ZoneScopedN("Objects Update()");
+				for (auto &obj : gameObjects)
+				{
+					if (!obj->isDestroyed)
+					{
+						ZoneTransientN(___objectZone, obj->name.c_str(), true);
+						obj->Update();
+					}
+				}
+			}
+			{
+				ZoneScopedN("Objects LateUpdate()");
+				for (auto &obj : gameObjects)
+				{
+					if (!obj->isDestroyed)
+					{
+						ZoneTransientN(___objectZone, obj->name.c_str(), true);
+						obj->LateUpdate();
+					}
+				}
+			}
+		}
+
+		if (!pendingToDestroy.empty())
+		{
+			ZoneScopedN("Objects Destroy()");
+			auto toDestroy = std::move(pendingToDestroy);
+			pendingToDestroy.clear();
+
+			for (auto &obj : toDestroy)
+			{
+				obj->OnDestroy();
+			}
+
+			std::erase_if(gameObjects, [](const auto &obj)
+						  { return obj->isDestroyed; });
+		}
+
+
+		physicsWorld->Update(Time::GetDeltaTime());
 	}
 
-	VoidCore::Physics::IPhysicsWorld * Scene::GetPhysicsWorld()
+	VoidCore::Physics::IPhysicsWorld *Scene::GetPhysicsWorld()
 	{
-			return physicsWorld;
+		return physicsWorld;
 	}
 
 	void Scene::Render(Renderer &renderer)

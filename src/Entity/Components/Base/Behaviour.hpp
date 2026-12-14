@@ -27,6 +27,9 @@ public:
 		}
 	}
 
+	virtual void Start() {}
+	virtual void Awake() {}
+	virtual void OnDestroy() {}
 	virtual void OnEnable() {}
 	virtual void OnDisable() {}
 };

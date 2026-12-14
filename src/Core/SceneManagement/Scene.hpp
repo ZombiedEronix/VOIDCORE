@@ -27,15 +27,21 @@ namespace VoidCore::SceneManagement
 	class Scene
 	{
 	public:
+		void Initialize();
+
 		std::string name = "Scene"; ///< Scene display name
 		std::vector<Ref<GameObject>> gameObjects;
 
-		//!!
-		std::vector<UICanvas *> canvases;
+		std::vector<Ref<GameObject>> pendingToadd;
+		std::vector<Ref<GameObject>> pendingToStart;
+		std::vector<Ref<GameObject>> pendingToDestroy;
 
 		/// @brief Adds a game object to the scene.
 		/// @param gameObject Pointer to the game object to add.
 		void AddGameObject(GameObject *gameObject);
+
+		//!!
+		std::vector<UICanvas *> canvases;
 
 		VoidCore::Physics::IPhysicsWorld *GetPhysicsWorld();
 
@@ -47,6 +53,7 @@ namespace VoidCore::SceneManagement
 		void Render(VoidCore::Rendering::Renderer &renderer);
 		VoidCore::Physics::IPhysicsWorld *physicsWorld;
 
+		friend class Object;
 		friend class SceneManager;
 	};
 }
