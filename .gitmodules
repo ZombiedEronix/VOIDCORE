@@ -1,4 +1,32 @@
 [submodule "libs/Jolt"]
 	path = libs/Jolt
 	url = https://github.com/jrouwe/JoltPhysics.git
-	depth = 1
+	shallow = true
+[submodule "libs/glm"]
+	path = libs/glm
+	url = https://github.com/g-truc/glm
+	shallow = true
+[submodule "libs/spirv-reflect"]
+	path = libs/spirv-reflect
+	url = https://github.com/KhronosGroup/SPIRV-Reflect
+	shallow = true
+[submodule "libs/pugixml"]
+	path = libs/pugixml
+	url = https://github.com/zeux/pugixml
+	shallow = true
+[submodule "libs/stb"]
+	path = libs/stb
+	url = https://github.com/nothings/stb
+	shallow = true
+[submodule "libs/Tracy"]
+	path = libs/Tracy
+	url = https://github.com/wolfpld/tracy
+	shallow = true
+[submodule "libs/yaml-cpp"]
+	path = libs/yaml-cpp
+	url = https://github.com/jbeder/yaml-cpp
+	shallow = true
+[submodule "libs/SDL3"]
+	path = libs/SDL3
+	url = https://github.com/libsdl-org/SDL.git
+	shallow = true

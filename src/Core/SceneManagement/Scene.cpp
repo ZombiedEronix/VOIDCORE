@@ -1,6 +1,6 @@
 #include "Scene.hpp"
 #include "Entity/Components/System/Lighting/Light.hpp"
-#include <Tracy/tracy/Tracy.hpp>
+#include <tracy/Tracy.hpp>
 #include "Graphics/Renderer.hpp"
 #include "Physics/IPhysicsWorld.hpp"
 #include <algorithm>

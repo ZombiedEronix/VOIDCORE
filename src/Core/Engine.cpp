@@ -2,7 +2,7 @@
 #include "Device/RHI.hpp"
 #include "Graphics/Renderer.hpp"
 #include "Assets/ResourceManager.h"
-#include <Tracy/tracy/Tracy.hpp>
+#include <tracy/Tracy.hpp>
 #include "GarbageCollector/GC.hpp"
 #include "Graphics/Renderer.hpp"
 

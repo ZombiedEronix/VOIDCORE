@@ -1,6 +1,6 @@
 #pragma once
 #include <cstdint>
-#include <spirv/spirv.h>
+#include <spirv-reflect/include/spirv/unified1/spirv.h>
 #include "Device/RHITypes.hpp"
 
 namespace VoidCore::RHI::ReflectUtils

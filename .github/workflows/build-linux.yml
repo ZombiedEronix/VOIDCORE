@@ -28,12 +28,6 @@ jobs:
           libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev libusb-1.0-0-dev \
           liblz4-dev libyaml-cpp-dev libshaderc-dev
 
-    - name: Install SDL3
-      run: |
-        git clone -b main https://github.com/libsdl-org/SDL.git /tmp/SDL
-        cmake -B /tmp/SDL/build -S /tmp/SDL -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=ON -DSDL_STATIC=ON
-        cmake --build /tmp/SDL/build -j4
-        sudo cmake --install /tmp/SDL/build
 
     - name: Configure CMake
       run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release

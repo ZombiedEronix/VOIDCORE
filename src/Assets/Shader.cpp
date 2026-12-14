@@ -1,6 +1,6 @@
 #include <fstream>
 #include <unordered_set>
-#include <spirv/spirv_reflect.c>
+#include <spirv-reflect/spirv_reflect.c>
 
 #include "Shader.hpp"
 #include "Core/Debug.h"

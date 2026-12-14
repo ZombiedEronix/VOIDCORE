@@ -1,4 +1,4 @@
-#include <Tracy/tracy/Tracy.hpp>
+#include <tracy/Tracy.hpp>
 #include "SceneManager.hpp"
 
 namespace VoidCore::SceneManagement

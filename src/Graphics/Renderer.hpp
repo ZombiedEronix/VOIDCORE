@@ -6,7 +6,7 @@
 #include "Graphics/Queue/GeometryRenderQueue.hpp"
 
 #include "Device/RHI.hpp"
-#include <Tracy/tracy/Tracy.hpp>
+#include <tracy/Tracy.hpp>
 
 #include "Entity/Components/System/Camera.hpp"
 
