@@ -25,20 +25,8 @@
 using namespace VoidCore;
 using namespace VoidCore::SceneManagement;
 
-int main()
+VoidCore::SceneManagement::Scene* BuildScene()
 {
-    if (!ResourceManager::MountPak("gamedata.vpak"))
-    {
-        Debug::LogError("Failed to mount VPAK!");
-        return -1;
-    }
-
-    if (!Window::Create(VoidCore::RHI::GraphicsAPI::OpenGL))
-        return -1;
-
-    Window::SetTitle("VEditor");
-
-    Window::GetRenderer()->GetRenderPipeline()->AddPass(std::make_unique<VEditor::Rendering::GizmoPass>(), VoidCore::Rendering::RenderPassEvent::BeforeUI);
 
     Scene *editorScene = new Scene();
     editorScene->name = "EditorScene";
@@ -52,13 +40,13 @@ int main()
     camObj->AddComponent<EditorController>()->cam = camObj;
 
     Ref<Mesh> mesh = ResourceManager::GetMesh("models/Cube.obj");
-    Ref<Material> mat = ResourceManager::GetMaterial("materials/Lit.mat");
+    Ref<Material> mat = ResourceManager::GetMaterial("materials/Lit.vcmt");
     Ref<GameObject> animatedObj = new GameObject();
     MeshRenderer *meshr = animatedObj->AddComponent<MeshRenderer>();
     Animator *animator = animatedObj->AddComponent<Animator>();
 
     Ref<GameObject> light = new GameObject();
-    light->AddComponent<Light>()->gameObject->transform->SetRotation(glm::vec3(-35,45,0));
+    light->AddComponent<Light>()->gameObject->transform->SetRotation(glm::vec3(-35, 45, 0));
 
     AnimationClip *clip = new AnimationClip();
     clip->duration = 2.0f;
@@ -67,24 +55,40 @@ int main()
     clip->AddCurve<glm::vec3>("Pos", {{0.0f, {0.0f, 0.0f, 0.0f}, EaseType::EaseInOut},
                                       {1.0f, {0.0f, 2.0f, 0.0f}, EaseType::EaseInOut},
                                       {2.0f, {0.0f, 0.0f, 0.0f}, EaseType::Linear}});
-
     animator->Bind<glm::vec3>("Pos", [obj = animatedObj.Get()](const glm::vec3 &p)
                               { obj->transform->SetPosition(p); });
+    animator->Play(clip);
 
     meshr->material = mat;
     meshr->SetMesh(mesh);
 
-    GameObject *testObj = new GameObject();
-    testObj->name = "TestObject";
     editorScene->AddGameObject(camObj);
     editorScene->AddGameObject(animatedObj);
     editorScene->AddGameObject(light);
 
-    SceneManager::LoadScene(editorScene, LoadSceneMode::Single);
+    return editorScene;
+}
+
+
+int main()
+{
+    if (!ResourceManager::MountPak("gamedata.vpak"))
+    {
+        Debug::LogError("Failed to mount VPAK!");
+        return -1;
+    }
+
+    if (!Window::Create(VoidCore::RHI::GraphicsAPI::OpenGL))
+        return -1;
+
     Window::Show();
+    Window::SetTitle("VEditor");
 
-    animator->Play(clip);
-
+    Window::GetRenderer()->GetRenderPipeline()->AddPass(std::make_unique<VEditor::Rendering::GizmoPass>(), VoidCore::Rendering::RenderPassEvent::BeforeUI);
+    
+    SceneManager::LoadScene(BuildScene(), LoadSceneMode::Single);
     VoidCore::Core::Engine::Run();
+
+
     return 0;
 }

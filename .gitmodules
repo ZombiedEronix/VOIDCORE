@@ -22,14 +22,7 @@
 	path = libs/Tracy
 	url = https://github.com/wolfpld/tracy
 	shallow = true
-[submodule "libs/yaml-cpp"]
-	path = libs/yaml-cpp
-	url = https://github.com/jbeder/yaml-cpp
-	shallow = true
 [submodule "libs/SDL3"]
 	path = libs/SDL3
 	url = https://github.com/libsdl-org/SDL.git
 	shallow = true
-[submodule "libs/lz4"]
-	path = libs/lz4
-	url = https://github.com/lz4/lz4

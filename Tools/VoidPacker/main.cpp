@@ -1,46 +1,63 @@
-#include <unordered_map>
-#include <unordered_set>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <string>
+#include <unordered_map>
 #include <vector>
-#include <lz4.h>
 
-#include "Assets/VPAK/VPAK.hpp"
-#include "Shader/SPIRVBuilder.hpp"
-#include "Shader/GLSL/Compiler.hpp"
-#include "Shader/ShaderPreprocessor.hpp"
+#include "VPAKWriter.hpp"
+#include "VCSP/SPIRVBuilder.hpp"
+#include "VCSP/GLSL/Compiler.hpp"
+#include "VCSP/ShaderPreprocessor.hpp"
+
+#include "VCMT/Compiler.hpp"
 
 namespace fs = std::filesystem;
 using namespace VoidCore;
 using namespace VoidPacker;
-fs::path engineAssets, gameAssets, outputPak;
-std::unordered_map<std::string, fs::path> filesToPack;
 
-bool ReadArguments(int argc, char **argv)
+struct PackerOptions
+{
+    fs::path engineAssets;
+    fs::path gameAssets;
+    fs::path outputPak;
+    uint32_t priority = 0;
+    std::vector<std::string> dependencies;
+    bool noCompress = false;
+};
+
+bool ReadArguments(int argc, char **argv, PackerOptions &opts)
 {
     for (int i = 1; i < argc; ++i)
     {
         std::string arg = argv[i];
         if (arg == "--engine-assets" && i + 1 < argc)
-            engineAssets = argv[++i];
+            opts.engineAssets = argv[++i];
         else if (arg == "--game-assets" && i + 1 < argc)
-            gameAssets = argv[++i];
+            opts.gameAssets = argv[++i];
         else if (arg == "--output" && i + 1 < argc)
-            outputPak = argv[++i];
+            opts.outputPak = argv[++i];
+        else if (arg == "--priority" && i + 1 < argc)
+            opts.priority = static_cast<uint32_t>(std::stoul(argv[++i]));
+        else if (arg == "--depend" && i + 1 < argc)
+            opts.dependencies.emplace_back(argv[++i]);
+        else if (arg == "--no-compress")
+            opts.noCompress = true;
     }
 
-    if (outputPak.empty())
+    if (opts.outputPak.empty())
     {
-        Debug::LogError("Usage: VoidPacker --engine-assets <dir> --game-assets <dir> --output <file.vpak>\n");
+        Debug::LogError("Usage: VoidPacker --engine-assets <dir> --game-assets <dir> --output <file.vpak> [--priority <N>] [--depend <other.vpak>] [--no-compress]\n");
         return false;
     }
     return true;
 }
 
-void collectDir(const fs::path &dir)
+void CollectDir(const fs::path &dir, std::unordered_map<std::string, fs::path> &filesToPack)
 {
     if (dir.empty() || !fs::exists(dir))
         return;
+
     for (const auto &entry : fs::recursive_directory_iterator(dir))
     {
         if (entry.is_regular_file())
@@ -53,40 +70,33 @@ void collectDir(const fs::path &dir)
 
 int main(int argc, char **argv)
 {
-    if (ReadArguments(argc, argv) == false)
+    PackerOptions opts;
+    if (!ReadArguments(argc, argv, opts))
         return 1;
 
-    collectDir(engineAssets);
-    collectDir(gameAssets);
+    std::unordered_map<std::string, fs::path> filesToPack;
+    CollectDir(opts.engineAssets, filesToPack);
+    CollectDir(opts.gameAssets, filesToPack);
 
-    fs::create_directories(outputPak.parent_path());
-    std::ofstream out(outputPak, std::ios::binary);
-
-    if (!out.is_open())
+    VPAK::AssetPakWriter writer;
+    writer.SetPriority(opts.priority);
+    for (const auto &dep : opts.dependencies)
     {
-        Debug::LogError("Failed to create output file: ", outputPak, "\n");
-        return 1;
+        writer.AddDependency(dep);
     }
 
-    VPAK::Header header;
-    header.fileCount = static_cast<uint32_t>(filesToPack.size());
-    out.write(reinterpret_cast<const char *>(&header), sizeof(VPAK::Header));
-
-    std::vector<VPAK::Entry> entries;
-    entries.reserve(filesToPack.size());
+    size_t packedCount = 0;
 
     for (const auto &[relPath, fullPath] : filesToPack)
     {
-        std::vector<char> rawData;
-        std::string archivePath = relPath;
+        Debug::Log("Building: ", relPath);
 
         if (fullPath.extension() == ".glsl")
         {
-            Debug::Log("Building: ", relPath);
-
             std::string vsSrc, fsSrc;
-            if (!ShaderPreprocessor::Preprocess(fullPath, gameAssets, engineAssets, vsSrc, fsSrc))
+            if (!ShaderPreprocessor::Preprocess(fullPath, opts.gameAssets, opts.engineAssets, vsSrc, fsSrc))
             {
+                Debug::LogError("Failed to preprocess shader: ", relPath);
                 continue;
             }
 
@@ -100,63 +110,43 @@ int main(int argc, char **argv)
             }
 
             std::vector<uint8_t> vcspBin = SPIRV::Builder::BuildVCSPBinary(vsBin, fsBin);
-            rawData.assign(vcspBin.begin(), vcspBin.end());
+            std::string archivePath = fs::path(relPath).replace_extension(".vcsp").generic_string();
 
-            archivePath = fs::path(relPath).replace_extension(".vcsp").generic_string();
+            writer.AddFileFromMemory(archivePath, vcspBin, !opts.noCompress);
+            ++packedCount;
+        }
+        else if (fullPath.extension() == ".mat")
+        {
+            std::vector<uint8_t> vcmtBin;
+
+            if (!VoidCore::VCMT::Compiler::CompileFromFile(fullPath.string(), vcmtBin))
+            {
+                Debug::LogError("Failed to compile material: ", relPath);
+                return 1;
+            }
+
+            std::string archivePath = fs::path(relPath).replace_extension(".vcmt").generic_string();
+
+            writer.AddFileFromMemory(archivePath, vcmtBin, !opts.noCompress);
         }
         else
         {
-            std::ifstream inFile(fullPath, std::ios::binary | std::ios::ate);
-            if (!inFile.is_open())
+            if (!writer.AddFileFromDisk(relPath, fullPath.string(), !opts.noCompress))
             {
                 Debug::LogError("Failed to read file: ", fullPath);
                 continue;
             }
-            size_t size = static_cast<size_t>(inFile.tellg());
-            inFile.seekg(0);
-            rawData.resize(size);
-            if (size > 0)
-                inFile.read(rawData.data(), size);
+            ++packedCount;
         }
-
-        uint32_t origSize = static_cast<uint32_t>(rawData.size());
-        int maxDstSize = LZ4_compressBound(origSize);
-        std::vector<char> compressedData(maxDstSize);
-
-        int compSize = (origSize > 0)
-                           ? LZ4_compress_default(rawData.data(), compressedData.data(), origSize, maxDstSize)
-                           : 0;
-
-        VPAK::Entry entry{};
-        entry.pathHash = VPAK::HashAssetPath(archivePath);
-        entry.dataOffset = static_cast<uint64_t>(out.tellp());
-        entry.originalSize = origSize;
-
-        if (compSize > 0 && static_cast<uint32_t>(compSize) < origSize)
-        {
-            entry.compressedSize = static_cast<uint32_t>(compSize);
-            entry.isCompressed = 1;
-            out.write(compressedData.data(), compSize);
-        }
-        else
-        {
-            entry.compressedSize = origSize;
-            entry.isCompressed = 0;
-            if (origSize > 0)
-                out.write(rawData.data(), origSize);
-        }
-
-        entries.push_back(entry);
     }
 
-    header.fileCount = static_cast<uint32_t>(entries.size());
-    header.tocOffset = static_cast<uint64_t>(out.tellp());
-    out.write(reinterpret_cast<const char *>(entries.data()), entries.size() * sizeof(VPAK::Entry));
+    fs::create_directories(opts.outputPak.parent_path());
+    if (!writer.Build(opts.outputPak.string()))
+    {
+        Debug::LogError("Failed to write output VPAK: ", opts.outputPak, "\n");
+        return 1;
+    }
 
-    out.seekp(0);
-    out.write(reinterpret_cast<const char *>(&header), sizeof(VPAK::Header));
-    out.close();
-
-    Debug::Log("Packed ", entries.size(), " assets into ", outputPak, "\n");
+    Debug::Log("Packed ", packedCount, " assets into ", opts.outputPak, "\n");
     return 0;
 }

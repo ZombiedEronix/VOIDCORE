@@ -62,31 +62,16 @@ endif()
 target_link_libraries(VOIDCORE PUBLIC shaderc_target)
 #=================VULKAN=================
 
+#=================VPAK=================#
+target_link_libraries(VOIDCORE PUBLIC VPAK)
+#=================VPAK=================#
+#=================VMAT=================#
+target_link_libraries(VOIDCORE PUBLIC VCMT)
+#=================VMAT=================#
 
-#=================YAML-CPP=================#
-target_include_directories(VOIDCORE PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/yaml-cpp/include
-)
-target_link_libraries(VOIDCORE PRIVATE
-    yaml-cpp
-)
-
-set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
-set(YAML_CPP_INSTALL OFF CACHE BOOL "" FORCE)
-add_subdirectory(libs/yaml-cpp)
-#=================YAML-CPP=================#
-
-#=================LZ4=================#
-target_include_directories(VOIDCORE PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4/lib
-)
-
-add_library(lz4_static STATIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4/lib/lz4.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4/lib/lz4hc.c"
-)
-#=================LZ4=================#
+#=================VMAT=================#
+target_link_libraries(VOIDCORE PUBLIC VCSP)
+#=================VMAT=================#
 
 #=================Jolt Physics=================#
 file(GLOB_RECURSE JOLT_SOURCES 
@@ -144,9 +129,9 @@ target_link_libraries(VOIDCORE PRIVATE
 
 #=================GL=================
 if(WIN32)
-    target_link_libraries(VOIDCORE PRIVATE opengl32 lz4_static)
+    target_link_libraries(VOIDCORE PRIVATE opengl32)
 else()
-    target_link_libraries(VOIDCORE PRIVATE GL pthread dl lz4_static)
+    target_link_libraries(VOIDCORE PRIVATE GL pthread dl)
 endif()
 #=================GL=================
 
@@ -180,5 +165,14 @@ function(voidcore_build_assets TARGET_NAME GAME_ASSETS_DIR)
 endfunction()
 #=================BUILD ASSETS=================#
 
+#=================LIBRARIES=================#
+add_subdirectory(VPAK)
+add_subdirectory(VCMT)
+add_subdirectory(VCSP)
+#=================LIBRARIES=================#
+
+#=================Utils=================#
 add_subdirectory(Tools/VoidPacker)
 add_subdirectory(Tools/VEditor)
+add_subdirectory(Tools/VPAKTree)
+#=================Utils=================#

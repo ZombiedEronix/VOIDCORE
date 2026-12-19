@@ -4,7 +4,7 @@
 
 #include "Shader.hpp"
 #include "Core/Debug.h"
-#include "Assets/VCSP/VCSP.hpp"
+#include "VCSP/VCSP.hpp"
 #include <cstring>
 #include <algorithm>
 #include "Device/Reflect.hpp"

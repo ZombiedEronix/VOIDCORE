@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <algorithm>
 #include <unordered_map>
 #include <glm/glm.hpp>
 #include "Device/RHI.hpp"
@@ -127,7 +128,7 @@ public:
         }
     }
 
-    // ALARM
+    //!!
     Material *Clone() const override
     {
         auto copy = new Material(shader, pipeline);

@@ -22,8 +22,8 @@ REGISTER_ASSET_LOADER(Mesh, ".obj", [](const VoidCore::Assets::File &file) -> Re
 
     return nullptr; });
 
-REGISTER_ASSET_LOADER(Material, ".mat", [](const VoidCore::Assets::File &file) -> Ref<Material>
-                      { return MaterialLoader::LoadYAML(
+REGISTER_ASSET_LOADER(Material, ".vcmt", [](const VoidCore::Assets::File &file) -> Ref<Material>
+                      { return MaterialLoader::LoadBinary(
                             file,
                             [](const std::string &shaderPath) -> Ref<Shader>
                             {

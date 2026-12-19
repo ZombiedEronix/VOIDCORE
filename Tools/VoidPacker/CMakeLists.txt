@@ -1,8 +1,9 @@
 add_executable(VoidPacker main.cpp)
 
 target_link_libraries(VoidPacker PRIVATE
-    VOIDCORE
-    shaderc_target
+    VPAK
+    VCMT
+    VCSP
 )
 
 target_include_directories(VoidPacker PRIVATE

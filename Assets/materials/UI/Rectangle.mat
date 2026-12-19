@@ -1,8 +1,26 @@
-shader: shaders/UI/Rectangle
-pipeline: UI
+shader: shaders/UI/Rectangle.vcsp
 
-textures:
+pipeline:
+  primitiveTopology: TriangleList
+  rasterizer:
+    cullMode: None
+    frontFace: CounterClockwise
+  depth:
+    testEnable: false
+    writeEnable: false
+    compareOp: Less
+  blend:
+    - enable: true
+      srcColor: SrcAlpha
+      dstColor: OneMinusSrcAlpha
+      colorOp: Add
+      srcAlpha: One
+      dstAlpha: OneMinusSrcAlpha
+      alphaOp: Add
 
-floats:
 
 vectors:
+  tint: [1.0, 1.0, 1.0, 1.0]
+
+
+

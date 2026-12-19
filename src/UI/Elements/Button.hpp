@@ -20,35 +20,12 @@ public:
         SetProperty("Material", "materials/UI/Rectangle.mat");
     }
 
-    void SetText(const std::string &label)
-    {
-        auto textBlock = std::dynamic_pointer_cast<TextBlock>(child);
-        if (!textBlock)
-        {
-            textBlock = std::make_shared<TextBlock>();
-            textBlock->IsHitTestVisible = false;
-            // Утечка.
-            textBlock->material = ResourceManager::GetMaterial("materials/UI/Text.mat").Get()->Clone();
-            textBlock->SetProperty("Font", "fonts/Default.ttf");
-
-            textBlock->HorizontalAlignment = HAlign::Center;
-            textBlock->VerticalAlignment = VAlign::Center;
-            child = textBlock;
-        }
-        textBlock->Text = label;
-    }
-
     void SetProperty(const std::string &name, const std::string &value) override
     {
         if (name == "Background")
         {
             Background = Color::FromHex(value);
             material->SetColor("Background", Background);
-        }
-        else if (name == "Text")
-        {
-            SetText(value);
-            return;
         }
         else
         {

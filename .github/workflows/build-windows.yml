@@ -24,6 +24,9 @@ jobs:
         version: 1.4.309.0
         cache: false
 
+    - name: Install dependencies via vcpkg
+      run: vcpkg install yaml-cpp:x64-windows
+
     - name: Configure CMake
       run: cmake -B build -S .
 

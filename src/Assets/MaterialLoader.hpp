@@ -1,10 +1,12 @@
 #pragma once
 
+#include <cstring>
 #include <memory>
 #include <string>
+#include <vector>
 #include <glm/glm.hpp>
-#include <yaml-cpp/yaml.h>
 
+#include "VCMT/VCMT.hpp"
 #include "Entity/Material.hpp"
 #include "Assets/File.hpp"
 #include "Core/Debug.h"
@@ -15,252 +17,202 @@ class MaterialLoader
 {
 public:
     template <typename ShaderResolver, typename TextureResolver>
-    static Ref<Material> LoadYAML(const VoidCore::Assets::File &asset, ShaderResolver &&getShader, TextureResolver &&getTexture)
+    static Ref<Material> LoadBinary(const VoidCore::Assets::File &asset, ShaderResolver &&getShader, TextureResolver &&getTexture)
     {
-        try
+        const auto &str = asset.AsString();
+        return LoadFromMemory(str.data(), str.size(), asset.GetPath(), std::forward<ShaderResolver>(getShader), std::forward<TextureResolver>(getTexture));
+    }
+
+    template <typename ShaderResolver, typename TextureResolver>
+    static Ref<Material> LoadFromMemory(const void *data, size_t size, const std::string &debugPath, ShaderResolver &&getShader, TextureResolver &&getTexture)
+    {
+        if (!data || size < sizeof(VoidCore::VCMT::Header))
         {
-            YAML::Node root = YAML::Load(asset.AsString());
-
-            if (!root["shader"])
-            {
-                Debug::LogError("MaterialLoader: Missing 'shader' field in " + asset.GetPath());
-                return nullptr;
-            }
-
-            std::string shaderPath = root["shader"].as<std::string>();
-            Ref<const Shader> shader = getShader(shaderPath);
-            if (!shader)
-            {
-                Debug::LogError("MaterialLoader: Failed to load shader -> " + shaderPath);
-                return nullptr;
-            }
-
-            VoidCore::RHI::GraphicsPipelineDesc pipelineDesc;
-
-            pipelineDesc.vertexShader = shader->GetVS();
-            pipelineDesc.fragmentShader = shader->GetFS();
-            pipelineDesc.vertexAttributes = shader->GetVertexAttributes();
-            pipelineDesc.vertexBuffers = shader->GetVertexBufferLayout();
-
-            YAML::Node pipelineNode = root["pipeline"];
-            if (!pipelineNode)
-            {
-                Debug::LogError("Material: pipeline is not found");
-                return nullptr;
-            }
-            else
-            {
-                //==============PrimitiveTopology==============
-                std::string primitiveTopology = pipelineNode["primitiveTopology"].as<std::string>("TriangleList");
-                pipelineDesc.topology = ParsePrimitiveTopology(primitiveTopology);
-                //==============PrimitiveTopology==============
-
-                //==============RASTERIZER==============
-                if (YAML::Node rasterizerState = pipelineNode["rasterizer"]; rasterizerState)
-                {
-                    std::string cullMode = rasterizerState["cullMode"].as<std::string>("Back");
-                    std::string frontFace = rasterizerState["frontFace"].as<std::string>("CounterClockwise");
-
-                    pipelineDesc.rasterizer.cullMode = ParseCullMode(cullMode);
-                    pipelineDesc.rasterizer.frontFace = ParseFrontFace(frontFace);
-                }
-                //==============RASTERIZER==============
-
-                //==============DEPTH==============
-                if (YAML::Node depthNode = pipelineNode["depth"]; depthNode)
-                {
-                    bool testEnable = depthNode["testEnable"].as<bool>(true);
-                    bool writeEnable = depthNode["writeEnable"].as<bool>(true);
-                    std::string compareOp = depthNode["compareOp"].as<std::string>("Less");
-
-                    pipelineDesc.depth.testEnable = testEnable;
-                    pipelineDesc.depth.writeEnable = writeEnable;
-                    pipelineDesc.depth.compareOp = ParseCompareOp(compareOp);
-                }
-                //==============DEPTH==============
-
-                //==============BLEND==============
-                YAML::Node blendNode = pipelineNode["blend"];
-                if (!blendNode)
-                {
-                    Debug::LogError("Material: blend is not found");
-                }
-                else
-                {
-                    int slot = 0;
-                    for (const auto &bl : blendNode)
-                    {
-                        if (slot >= VoidCore::RHI::kMaxColorTargets)
-                            break;
-
-                        pipelineDesc.blend[slot].enable = bl["enable"].as<bool>(false);
-                        pipelineDesc.blend[slot].srcColor = ParseBlendFactor(bl["srcColor"].as<std::string>("One"));
-                        pipelineDesc.blend[slot].dstColor = ParseBlendFactor(bl["dstColor"].as<std::string>("Zero"));
-                        pipelineDesc.blend[slot].colorOp = ParseBlendOp(bl["colorOp"].as<std::string>("Add"));
-                        pipelineDesc.blend[slot].srcAlpha = ParseBlendFactor(bl["srcAlpha"].as<std::string>("One"));
-                        pipelineDesc.blend[slot].dstAlpha = ParseBlendFactor(bl["dstAlpha"].as<std::string>("Zero"));
-                        pipelineDesc.blend[slot].alphaOp = ParseBlendOp(bl["alphaOp"].as<std::string>("Add"));
-                        slot++;
-                    }
-                    if (slot > 0)
-                    {
-                        pipelineDesc.colorTargetCount = slot;
-                    }
-                }
-                //==============BLEND==============
-            }
-
-            auto pipeline = VoidCore::RHI::GetDevice().CreatePipeline(pipelineDesc);
-            auto mat = new Material(shader, pipeline);
-
-            if (auto textures = root["textures"])
-            {
-                for (const auto &it : textures)
-                {
-                    uint32_t slot = it.first.as<uint32_t>();
-                    std::string texPath;
-                    bool srgb = false;
-
-                    if (it.second.IsScalar())
-                    {
-                        texPath = it.second.as<std::string>();
-                    }
-                    else if (it.second.IsMap())
-                    {
-                        if (it.second["path"])
-                            texPath = it.second["path"].as<std::string>();
-                        if (it.second["srgb"])
-                            srgb = it.second["srgb"].as<bool>();
-                    }
-
-                    if (!texPath.empty())
-                    {
-                        Ref<Texture> tex = getTexture(texPath, srgb);
-                        if (tex)
-                        {
-                            mat->SetTexture(slot, tex.Get());
-                        }
-                    }
-                }
-            }
-
-            if (auto floats = root["floats"])
-            {
-                for (const auto &it : floats)
-                {
-                    mat->SetFloat(it.first.as<std::string>(), it.second.as<float>());
-                }
-            }
-
-            if (auto vectors = root["vectors"])
-            {
-                for (const auto &it : vectors)
-                {
-                    std::string name = it.first.as<std::string>();
-                    const auto &seq = it.second;
-                    if (seq.IsSequence() && seq.size() >= 4)
-                    {
-                        glm::vec4 v(
-                            seq[0].as<float>(),
-                            seq[1].as<float>(),
-                            seq[2].as<float>(),
-                            seq[3].as<float>());
-                        mat->SetVector(name, v);
-                    }
-                }
-            }
-
-            return mat;
-        }
-        catch (const YAML::Exception &e)
-        {
-            Debug::LogError("MaterialLoader: YAML parse error in " + asset.GetPath() + " -> " + e.what());
+            Debug::LogError("MaterialLoader: Invalid VCMAT size in " + debugPath);
             return nullptr;
         }
+
+        const auto *ptr = static_cast<const uint8_t *>(data);
+        const auto *end = ptr + size;
+
+        VoidCore::VCMT::Header header{};
+        std::memcpy(&header, ptr, sizeof(VoidCore::VCMT::Header));
+        ptr += sizeof(VoidCore::VCMT::Header);
+
+        if (std::memcmp(header.magic, "VCMT", 4) != 0 || header.version != 1)
+        {
+            Debug::LogError("MaterialLoader: Bad VCMAT magic or version in " + debugPath);
+            return nullptr;
+        }
+
+        if (ptr + header.shaderPathLength > end)
+            return nullptr;
+
+        std::string shaderPath(reinterpret_cast<const char *>(ptr), header.shaderPathLength);
+        ptr += header.shaderPathLength;
+
+        Ref<const Shader> shader = getShader(shaderPath);
+        if (!shader)
+        {
+            Debug::LogError("MaterialLoader: Failed to load shader -> " + shaderPath);
+            return nullptr;
+        }
+
+        VoidCore::RHI::GraphicsPipelineDesc pipelineDesc;
+        pipelineDesc.vertexShader = shader->GetVS();
+        pipelineDesc.fragmentShader = shader->GetFS();
+        pipelineDesc.vertexAttributes = shader->GetVertexAttributes();
+        pipelineDesc.vertexBuffers = shader->GetVertexBufferLayout();
+
+        pipelineDesc.topology = ToRHITopology(header.topology);
+        pipelineDesc.rasterizer.cullMode = ToRHICullMode(header.cullMode);
+        pipelineDesc.rasterizer.frontFace = ToRHIFrontFace(header.frontFace);
+        pipelineDesc.depth.testEnable = header.depthTestEnable != 0;
+        pipelineDesc.depth.writeEnable = header.depthWriteEnable != 0;
+        pipelineDesc.depth.compareOp = ToRHICompareOp(header.depthCompareOp);
+
+        if (ptr + sizeof(VoidCore::VCMT::BlendState) * header.blendCount > end)
+            return nullptr;
+
+        uint32_t slotCount = 0;
+        for (uint8_t i = 0; i < header.blendCount; ++i)
+        {
+            VoidCore::VCMT::BlendState bs{};
+            std::memcpy(&bs, ptr, sizeof(VoidCore::VCMT::BlendState));
+            ptr += sizeof(VoidCore::VCMT::BlendState);
+
+            if (slotCount < VoidCore::RHI::kMaxColorTargets)
+            {
+                pipelineDesc.blend[slotCount].enable = bs.enable != 0;
+                pipelineDesc.blend[slotCount].srcColor = ToRHIBlendFactor(bs.srcColor);
+                pipelineDesc.blend[slotCount].dstColor = ToRHIBlendFactor(bs.dstColor);
+                pipelineDesc.blend[slotCount].colorOp = ToRHIBlendOp(bs.colorOp);
+                pipelineDesc.blend[slotCount].srcAlpha = ToRHIBlendFactor(bs.srcAlpha);
+                pipelineDesc.blend[slotCount].dstAlpha = ToRHIBlendFactor(bs.dstAlpha);
+                pipelineDesc.blend[slotCount].alphaOp = ToRHIBlendOp(bs.alphaOp);
+                slotCount++;
+            }
+        }
+        if (slotCount > 0)
+            pipelineDesc.colorTargetCount = slotCount;
+
+        auto pipeline = VoidCore::RHI::GetDevice().CreatePipeline(pipelineDesc);
+        auto mat = new Material(shader, pipeline);
+
+        for (uint16_t i = 0; i < header.textureCount; ++i)
+        {
+            if (ptr + sizeof(VoidCore::VCMT::TextureEntry) > end)
+                return nullptr;
+            VoidCore::VCMT::TextureEntry te{};
+            std::memcpy(&te, ptr, sizeof(VoidCore::VCMT::TextureEntry));
+            ptr += sizeof(VoidCore::VCMT::TextureEntry);
+
+            if (ptr + te.pathLength > end)
+                return nullptr;
+            std::string texPath(reinterpret_cast<const char *>(ptr), te.pathLength);
+            ptr += te.pathLength;
+
+            if (Ref<Texture> tex = getTexture(texPath, te.srgb != 0))
+                mat->SetTexture(te.slot, tex.Get());
+        }
+
+        for (uint16_t i = 0; i < header.floatCount; ++i)
+        {
+            if (ptr + sizeof(VoidCore::VCMT::FloatEntry) > end)
+                return nullptr;
+            VoidCore::VCMT::FloatEntry fe{};
+            std::memcpy(&fe, ptr, sizeof(VoidCore::VCMT::FloatEntry));
+            ptr += sizeof(VoidCore::VCMT::FloatEntry);
+
+            if (ptr + fe.nameLength > end)
+                return nullptr;
+            std::string name(reinterpret_cast<const char *>(ptr), fe.nameLength);
+            ptr += fe.nameLength;
+
+            mat->SetFloat(name, fe.value);
+        }
+
+        for (uint16_t i = 0; i < header.vectorCount; ++i)
+        {
+            if (ptr + sizeof(VoidCore::VCMT::VectorEntry) > end)
+                return nullptr;
+            VoidCore::VCMT::VectorEntry ve{};
+            std::memcpy(&ve, ptr, sizeof(VoidCore::VCMT::VectorEntry));
+            ptr += sizeof(VoidCore::VCMT::VectorEntry);
+
+            if (ptr + ve.nameLength > end)
+                return nullptr;
+            std::string name(reinterpret_cast<const char *>(ptr), ve.nameLength);
+            ptr += ve.nameLength;
+
+            mat->SetVector(name, glm::vec4(ve.value[0], ve.value[1], ve.value[2], ve.value[3]));
+        }
+
+        return mat;
     }
 
 private:
-    template <typename EnumType>
-    static EnumType StringToEnum(const std::string &str, const std::unordered_map<std::string, EnumType> &map, EnumType fallback)
+    static VoidCore::RHI::PrimitiveTopology ToRHITopology(VoidCore::VCMT::Topology t)
     {
-        auto it = map.find(str);
-        if (it != map.end())
-            return it->second;
-
-        Debug::LogError("MaterialLoader: Unknown enum string -> " + str);
-        return fallback;
+        switch (t)
+        {
+        case VoidCore::VCMT::Topology::TriangleStrip: return VoidCore::RHI::PrimitiveTopology::TriangleStrip;
+        case VoidCore::VCMT::Topology::LineList:      return VoidCore::RHI::PrimitiveTopology::LineList;
+        case VoidCore::VCMT::Topology::PointList:     return VoidCore::RHI::PrimitiveTopology::PointList;
+        default:                                       return VoidCore::RHI::PrimitiveTopology::TriangleList;
+        }
     }
 
-    static VoidCore::RHI::BlendFactor ParseBlendFactor(const std::string &str)
+    static VoidCore::RHI::CullMode ToRHICullMode(VoidCore::VCMT::CullMode c)
     {
-        using namespace VoidCore::RHI;
-        static const std::unordered_map<std::string, BlendFactor> table = {
-            {"Zero", BlendFactor::Zero},
-            {"One", BlendFactor::One},
-            {"SrcColor", BlendFactor::SrcColor},
-            {"OneMinusSrcColor", BlendFactor::OneMinusSrcColor},
-            {"DstColor", BlendFactor::DstColor},
-            {"OneMinusDstColor", BlendFactor::OneMinusDstColor},
-            {"SrcAlpha", BlendFactor::SrcAlpha},
-            {"OneMinusSrcAlpha", BlendFactor::OneMinusSrcAlpha},
-            {"DstAlpha", BlendFactor::DstAlpha},
-            {"OneMinusDstAlpha", BlendFactor::OneMinusDstAlpha}};
-        return StringToEnum(str, table, BlendFactor::One);
+        switch (c)
+        {
+        case VoidCore::VCMT::CullMode::Back:  return VoidCore::RHI::CullMode::Back;
+        case VoidCore::VCMT::CullMode::Front: return VoidCore::RHI::CullMode::Front;
+        default:                               return VoidCore::RHI::CullMode::None;
+        }
     }
 
-    static VoidCore::RHI::CullMode ParseCullMode(const std::string &str)
+    static VoidCore::RHI::FrontFace ToRHIFrontFace(VoidCore::VCMT::FrontFace f)
     {
-        using namespace VoidCore::RHI;
-        static const std::unordered_map<std::string, CullMode> table = {
-            {"Back", CullMode::Back},
-            {"Front", CullMode::Front},
-            {"None", CullMode::None},
-        };
-        return StringToEnum(str, table, CullMode::None);
+        return f == VoidCore::VCMT::FrontFace::Clockwise
+                   ? VoidCore::RHI::FrontFace::Clockwise
+                   : VoidCore::RHI::FrontFace::CounterClockwise;
     }
 
-    static VoidCore::RHI::BlendOp ParseBlendOp(const std::string &str)
+    static VoidCore::RHI::CompareOp ToRHICompareOp(VoidCore::VCMT::CompareOp op)
     {
-        using namespace VoidCore::RHI;
-        static const std::unordered_map<std::string, BlendOp> table = {
-            {"Add", BlendOp::Add},
-            {"Subtract", BlendOp::Subtract},
-            {"ReverseSubtract", BlendOp::ReverseSubtract},
-            {"Min", BlendOp::Min},
-            {"Max", BlendOp::Max}};
-        return StringToEnum(str, table, BlendOp::Add);
+        return op == VoidCore::VCMT::CompareOp::LessEqual
+                   ? VoidCore::RHI::CompareOp::LessEqual
+                   : VoidCore::RHI::CompareOp::Less;
     }
 
-    static VoidCore::RHI::CompareOp ParseCompareOp(const std::string &str)
+    static VoidCore::RHI::BlendFactor ToRHIBlendFactor(VoidCore::VCMT::BlendFactor bf)
     {
-        using namespace VoidCore::RHI;
-        static const std::unordered_map<std::string, CompareOp> table = {
-            {"Less", CompareOp::Less},
-            {"LessEqual", CompareOp::LessEqual},
-        };
-        return StringToEnum(str, table, CompareOp::Less);
+        switch (bf)
+        {
+        case VoidCore::VCMT::BlendFactor::Zero:             return VoidCore::RHI::BlendFactor::Zero;
+        case VoidCore::VCMT::BlendFactor::SrcColor:         return VoidCore::RHI::BlendFactor::SrcColor;
+        case VoidCore::VCMT::BlendFactor::OneMinusSrcColor: return VoidCore::RHI::BlendFactor::OneMinusSrcColor;
+        case VoidCore::VCMT::BlendFactor::DstColor:         return VoidCore::RHI::BlendFactor::DstColor;
+        case VoidCore::VCMT::BlendFactor::OneMinusDstColor: return VoidCore::RHI::BlendFactor::OneMinusDstColor;
+        case VoidCore::VCMT::BlendFactor::SrcAlpha:         return VoidCore::RHI::BlendFactor::SrcAlpha;
+        case VoidCore::VCMT::BlendFactor::OneMinusSrcAlpha: return VoidCore::RHI::BlendFactor::OneMinusSrcAlpha;
+        case VoidCore::VCMT::BlendFactor::DstAlpha:         return VoidCore::RHI::BlendFactor::DstAlpha;
+        case VoidCore::VCMT::BlendFactor::OneMinusDstAlpha: return VoidCore::RHI::BlendFactor::OneMinusDstAlpha;
+        default:                                             return VoidCore::RHI::BlendFactor::One;
+        }
     }
 
-    static VoidCore::RHI::PrimitiveTopology ParsePrimitiveTopology(const std::string &str)
+    static VoidCore::RHI::BlendOp ToRHIBlendOp(VoidCore::VCMT::BlendOp op)
     {
-        using namespace VoidCore::RHI;
-        static const std::unordered_map<std::string, PrimitiveTopology> table = {
-            {"TriangleList", PrimitiveTopology::TriangleList},
-            {"TriangleStrip", PrimitiveTopology::TriangleStrip},
-            {"LineList", PrimitiveTopology::LineList},
-            {"PointList", PrimitiveTopology::PointList},
-
-        };
-        return StringToEnum(str, table, PrimitiveTopology::TriangleList);
-    }
-
-    static VoidCore::RHI::FrontFace ParseFrontFace(const std::string &str)
-    {
-        using namespace VoidCore::RHI;
-        static const std::unordered_map<std::string, FrontFace> table = {
-            {"CounterClockwise", FrontFace::CounterClockwise},
-            {"Clockwise", FrontFace::Clockwise},
-        };
-        return StringToEnum(str, table, FrontFace::CounterClockwise);
+        switch (op)
+        {
+        case VoidCore::VCMT::BlendOp::Subtract:        return VoidCore::RHI::BlendOp::Subtract;
+        case VoidCore::VCMT::BlendOp::ReverseSubtract: return VoidCore::RHI::BlendOp::ReverseSubtract;
+        case VoidCore::VCMT::BlendOp::Min:             return VoidCore::RHI::BlendOp::Min;
+        case VoidCore::VCMT::BlendOp::Max:             return VoidCore::RHI::BlendOp::Max;
+        default:                                        return VoidCore::RHI::BlendOp::Add;
+        }
     }
 };

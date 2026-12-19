@@ -1,8 +1,24 @@
-shader: shaders/UI/Text
-pipeline: UI
+shader: shaders/UI/Text.vcsp
 
-textures:
-
-floats:
+pipeline:
+  primitiveTopology: TriangleList
+  rasterizer:
+    cullMode: None
+    frontFace: CounterClockwise
+  depth:
+    testEnable: false
+    writeEnable: false
+    compareOp: Less
+  blend:
+    - enable: true
+      srcColor: SrcAlpha
+      dstColor: OneMinusSrcAlpha
+      colorOp: Add
+      srcAlpha: One
+      dstAlpha: OneMinusSrcAlpha
+      alphaOp: Add
 
 vectors:
+  tint: [1.0, 1.0, 1.0, 1.0]
+
+

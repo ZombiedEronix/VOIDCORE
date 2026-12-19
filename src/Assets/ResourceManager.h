@@ -8,7 +8,7 @@
 #include "Assets/Mesh.hpp"
 #include "Assets/Shader.hpp"
 #include "File.hpp"
-#include "Assets/VPAK/VPAKReading.hpp"
+#include "VPAKReading.hpp"
 #include "MaterialLoader.hpp"
 #include "Core/GarbageCollector/Ref.hpp"
 #include "Assets/AssetRegistry.hpp"
