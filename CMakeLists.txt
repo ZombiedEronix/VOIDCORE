@@ -166,9 +166,9 @@ endfunction()
 #=================BUILD ASSETS=================#
 
 #=================LIBRARIES=================#
-add_subdirectory(VPAK)
-add_subdirectory(VCMT)
-add_subdirectory(VCSP)
+add_subdirectory(formats/VPAK)
+add_subdirectory(formats/VCMT)
+add_subdirectory(formats/VCSP)
 #=================LIBRARIES=================#
 
 #=================Utils=================#
