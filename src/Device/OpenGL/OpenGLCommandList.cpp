@@ -1,6 +1,6 @@
 #include "OpenGLCommandList.hpp"
 #include "OpenGLConvert.hpp"
-#include "Core/Debug.h"
+#include "Debug.h"
 
 #include <SDL3/SDL.h>
 #include <cstdint>

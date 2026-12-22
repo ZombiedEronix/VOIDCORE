@@ -3,8 +3,8 @@
 #include <tuple>
 
 #include "Graphics/Renderer.hpp"
-#include "Entity/Material.hpp"
-#include "Assets/Mesh.hpp"
+#include "Graphics/Material.hpp"
+#include "Graphics/Mesh.hpp"
 
 using namespace VoidCore::Rendering;
 

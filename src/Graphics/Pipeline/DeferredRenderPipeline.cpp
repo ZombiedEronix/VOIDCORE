@@ -1,6 +1,5 @@
 #include "DefferedRenderPipeline.hpp"
-#include "Core/Debug.h"
-
+#include "Debug.h"
 #include "../Pass/RenderPass.hpp"
 #include "../Pass/RenderPassEvent.hpp"
 
@@ -24,7 +23,7 @@ namespace VoidCore::Rendering::Deferred
         AddPass(std::make_unique<UIPass>(), RenderPassEvent::BeforeUI);
         AddPass(std::make_unique<PresentPass>(), RenderPassEvent::AfterUI);
 
-        Window::OnResize.Add([this](int width, int height) { OnResize(width, height); });
+        // Window::OnResize.Add([this](int width, int height) { OnResize(width, height); });
     }
 
     void DeferredRenderPipeline::OnResize(int width, int height)

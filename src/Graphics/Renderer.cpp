@@ -2,10 +2,11 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "Assets/Mesh.hpp"
-#include "Entity/Material.hpp"
-#include "Entity/Components/System/Camera.hpp"
-#include "Core/EngineTime.h"
+#include "Graphics/Mesh.hpp"
+
+#include "Graphics/Material.hpp"
+#include "Graphics/Components/Camera.hpp" // TMP
+#include "EngineTime.h"
 
 #include "Graphics/Queue/GeometryRenderQueue.hpp"
 #include "Graphics/Pipeline/DefferedRenderPipeline.hpp"
@@ -14,8 +15,7 @@
 
 /// TEMPORARY SOLUTION
 #include "Assets/ResourceManager.h"
-#include "Core/Window.h"
-
+#include "Platform/IWindow.hpp"
 
 using namespace VoidCore::RHI;
 using namespace VoidCore::Rendering::Deferred;
@@ -23,7 +23,7 @@ using namespace VoidCore;
 
 namespace VoidCore::Rendering
 {
-    Renderer::Renderer(Window *window)
+    Renderer::Renderer(IWindow *window)
     {
         windowPtr = window;
         block = ShaderBlock();
@@ -104,12 +104,12 @@ namespace VoidCore::Rendering
             block.U_Projection = glm::mat4(1);
         }
 
-        block.U_OrthoProjection = glm::ortho(0.0f, Window::GetWidth(), Window::GetHeight(), 0.0f, -1.0f, 1.0f);
+        // block.U_OrthoProjection = glm::ortho(0.0f, Window::GetWidth(), Window::GetHeight(), 0.0f, -1.0f, 1.0f);
 
         block.U_Time = Time::GetTime();
         block.U_DeltaTime = Time::GetDeltaTime();
-        block.U_ScreenWidth = Window::GetWidth();
-        block.U_ScreenHeight = Window::GetHeight();
+        // block.U_ScreenWidth = Window::GetWidth();
+        // block.U_ScreenHeight = Window::GetHeight();
         cmd->UpdateBuffer(cameraBuffer.get(), &block, sizeof(ShaderBlock));
     }
 

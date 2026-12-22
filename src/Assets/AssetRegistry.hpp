@@ -5,8 +5,8 @@
 #include <unordered_map>
 
 #include "Assets/File.hpp"
-#include "Entity/Object.hpp"
-#include "Core/GarbageCollector/Ref.hpp"
+#include "Object.hpp"
+#include "GarbageCollector/Ref.hpp"
 
 #define ASSET_CONCAT_IMPL(x, y) x##y
 #define ASSET_CONCAT(x, y) ASSET_CONCAT_IMPL(x, y)

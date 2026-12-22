@@ -1,6 +1,6 @@
 #pragma once
 #include "Device/RHI.hpp"
-#include "Entity/Object.hpp"
+#include "Object.hpp"
 
 class Texture : public Object
 {

@@ -3,7 +3,7 @@
 #include <string>
 #include <cstdint>
 
-#include "Entity/Object.hpp"
+#include "Object.hpp"
 
 namespace VoidCore::Assets
 {

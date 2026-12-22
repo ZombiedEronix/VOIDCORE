@@ -1,6 +1,5 @@
 #include "PresentPass.hpp"
 #include "Device/RHI.hpp"
-
 namespace VoidCore::Rendering::Deferred
 {
     using namespace VoidCore::RHI;
@@ -14,7 +13,7 @@ namespace VoidCore::Rendering::Deferred
         sDesc.addressU = AddressMode::ClampToEdge;
         sDesc.addressV = AddressMode::ClampToEdge;
         presentSampler = GetDevice().CreateSampler(sDesc);
-        OnResize(Window::GetWidth(), Window::GetHeight());
+        // OnResize(Window::GetWidth(), Window::GetHeight());
 
         shader = ResourceManager::GetShader("Assets/shaders/FullScreen/screen");
         CreateScreenPipeline();

@@ -2,8 +2,8 @@
 #include <string>
 
 #include "UI/Elements/UIControl.hpp"
-#include "Entity/Material.hpp"
-#include "Core/GarbageCollector/Ref.hpp"
+#include "Graphics/Material.hpp"
+#include "GarbageCollector/Ref.hpp"
 
 class TextBlock : public UIControl
 {

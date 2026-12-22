@@ -1,5 +1,5 @@
 #include "Device/RenderDevice.hpp"
-#include "Core/Debug.h"
+#include "Debug.h"
 #include <SDL3/SDL.h>
 
 // What backends to collect. Set in CMake: target_compile_definitions(... VC_RHI_VULKAN=1)

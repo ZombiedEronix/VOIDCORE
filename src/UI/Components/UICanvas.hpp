@@ -1,5 +1,5 @@
 #pragma once
-#include "Entity/Components/Base/Behaviour.hpp"
+#include "Components/Base/Behaviour.hpp"
 #include "UIDocument.hpp"
 #include "UI/Elements.hpp"
 

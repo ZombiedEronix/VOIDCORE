@@ -7,11 +7,11 @@
 #include <glm/glm.hpp>
 
 #include "VCMT/VCMT.hpp"
-#include "Entity/Material.hpp"
+#include "Graphics/Material.hpp"
 #include "Assets/File.hpp"
-#include "Core/Debug.h"
+#include "Debug.h"
 #include "Device/RHITypes.hpp"
-#include "Core/GarbageCollector/Ref.hpp"
+#include "GarbageCollector/Ref.hpp"
 
 class MaterialLoader
 {

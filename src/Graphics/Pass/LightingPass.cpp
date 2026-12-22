@@ -1,7 +1,6 @@
 #include "LightingPass.hpp"
 #include "GeometryPass.hpp"
 #include "Assets/ResourceManager.h"
-
 namespace VoidCore::Rendering::Deferred
 {
     using namespace VoidCore::RHI;
@@ -17,7 +16,7 @@ namespace VoidCore::Rendering::Deferred
 
         lightingShader = ResourceManager::GetShader("Assets/shaders/Deferred/lighting");
         
-        OnResize(Window::GetWidth(), Window::GetHeight());
+        // OnResize(Window::GetWidth(), Window::GetHeight());
     }
 
     void LightingPass::OnResize(int width, int height)

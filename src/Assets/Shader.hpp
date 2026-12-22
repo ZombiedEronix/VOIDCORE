@@ -2,7 +2,7 @@
 #include <string>
 #include "Device/RHI.hpp"
 #include "Graphics/Resources/MaterialBuffer.hpp"
-#include "Entity/Object.hpp"
+#include "Object.hpp"
 std::string get_file_contents(const char *filename);
 
 class Shader : public Object

@@ -1,5 +1,9 @@
 # VOIDCORE
 
+
+AT THE MOMENT, THE ENGINE WILL NOT FUNCTION FULLY
+
+
 [![Build (Linux)](https://github.com/ZombiedEronix/VOIDCORE/actions/workflows/build-linux.yml/badge.svg)](https://github.com/ZombiedEronix/VOIDCORE/actions)
 [![Build (Windows)](https://github.com/ZombiedEronix/VOIDCORE/actions/workflows/build-windows.yml/badge.svg)](https://github.com/ZombiedEronix/VOIDCORE/actions)
 

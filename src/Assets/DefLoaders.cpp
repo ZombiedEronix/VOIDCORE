@@ -1,11 +1,11 @@
 #include "Assets/AssetRegistry.hpp"
 #include "Shader.hpp"
-#include "Mesh.hpp"
+#include "Graphics/Mesh.hpp"
 #include "Mesh/OBJ/OBJImporter.hpp"
 #include "MaterialLoader.hpp"
 #include "Assets/Texture.hpp"
 #include "Assets/Shader.hpp"
-#include "Entity/Material.hpp"
+#include "Graphics/Material.hpp"
 #include "ResourceManager.h"
 
 REGISTER_ASSET_LOADER(Shader, ".vcsp", [](const VoidCore::Assets::File &file) -> Ref<Shader>

@@ -2,7 +2,6 @@
 #include "GeometryPass.hpp"
 #include "Graphics/Renderer.hpp"
 #include "Device/RHI.hpp"
-
 namespace VoidCore::Rendering::Deferred
 {
     using namespace VoidCore::RHI;
@@ -38,7 +37,7 @@ namespace VoidCore::Rendering::Deferred
 
     GeometryPass::GeometryPass()
     {
-        OnResize(Window::GetWidth(), Window::GetHeight());
+        // OnResize(Window::GetWidth(), Window::GetHeight());
     }
 
     void GeometryPass::Execute(ICommandList *cmd, Renderer *renderer)

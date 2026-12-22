@@ -22,10 +22,8 @@ add_library(VOIDCORE OBJECT ${ENGINE_SOURCES})
 
 target_include_directories(VOIDCORE PUBLIC #!!
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/
     ${CMAKE_CURRENT_SOURCE_DIR}/libs/pugixml/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/glm 
 )
 #=================VOIDCORE ENGINE=================
 
@@ -116,17 +114,6 @@ endif()
 target_link_libraries(VOIDCORE PUBLIC Tracy)
 #=================TRACY=================
 
-#=================SDL3=================
-target_include_directories(VOIDCORE PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/SDL3/include
-)
-add_subdirectory(libs/SDL3)
-
-target_link_libraries(VOIDCORE PRIVATE
-    SDL3::SDL3
-)
-#=================SDL3=================
-
 #=================GL=================
 if(WIN32)
     target_link_libraries(VOIDCORE PRIVATE opengl32)
@@ -141,6 +128,25 @@ target_include_directories(VOIDCORE PUBLIC
 )
 target_compile_definitions(VOIDCORE PRIVATE STB_IMAGE_IMPLEMENTATION )
 #=================STB=================
+
+#=================MODULES=================#
+# function(void_add_module MODULE_NAME DEFAULT_STATE)
+#     set(OPT_NAME "VOID_MODULE_${MODULE_NAME}")
+#     option(${OPT_NAME} "Enable ${MODULE_NAME} module" ${DEFAULT_STATE})
+
+#     if(${OPT_NAME})
+#         add_library(Void_${MODULE_NAME} OBJECT ${ARGN})
+
+#         target_link_libraries(Void_${MODULE_NAME} PRIVATE VoidCore)
+
+#         set_property(GLOBAL APPEND PROPERTY VOID_ACTIVE_MODULES $<TARGET_OBJECTS:Void_${MODULE_NAME}>)
+#         message(STATUS "[VoidCore] Module ENABLED:  ${MODULE_NAME}")
+#     else()
+#         message(STATUS "[VoidCore] Module DISABLED: ${MODULE_NAME}")
+#     endif()
+# endfunction()
+#=================MODULES=================#
+
 
 #=================BUILD ASSETS=================#
 function(voidcore_build_assets TARGET_NAME GAME_ASSETS_DIR)
@@ -165,6 +171,15 @@ function(voidcore_build_assets TARGET_NAME GAME_ASSETS_DIR)
 endfunction()
 #=================BUILD ASSETS=================#
 
+#=================MODULES=================#
+add_subdirectory(Core)
+add_subdirectory(Math)
+#=================MODULES=================#
+
+target_link_libraries(VOIDCORE PUBLIC VOID_CORE)
+target_link_libraries(VOIDCORE PUBLIC VOID_CORE_MATH)
+
+
 #=================LIBRARIES=================#
 add_subdirectory(formats/VPAK)
 add_subdirectory(formats/VCMT)
@@ -173,6 +188,6 @@ add_subdirectory(formats/VCSP)
 
 #=================Utils=================#
 add_subdirectory(Tools/VoidPacker)
-add_subdirectory(Tools/VEditor)
+# add_subdirectory(Tools/VEditor)
 add_subdirectory(Tools/VPAKTree)
 #=================Utils=================#

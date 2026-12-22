@@ -1,6 +1,6 @@
 #include "OpenGLResources.hpp"
 #include "OpenGLConvert.hpp"
-#include "Core/Debug.h"
+#include "Debug.h"
 
 #include <algorithm>
 #include <string>

@@ -6,7 +6,7 @@
 #include <regex>
 #include <unordered_set>
 
-#include "Core/Debug.h"
+// #include "Debug.h"
 
 namespace fs = std::filesystem;
 
@@ -34,7 +34,7 @@ private:
         std::ifstream file(filePath);
         if (!file.is_open())
         {
-            Debug::LogError("Cannot open shader: ", filePath);
+            // Debug::LogError("Cannot open shader: ", filePath);
             std::exit(1);
         }
 
@@ -59,7 +59,7 @@ private:
                 fs::path resolved = ResolveInclude(incName, filePath.parent_path(), gameAssets, engineAssets);
                 if (resolved.empty())
                 {
-                    Debug::LogError("Unresolved #include \"", incName, "\" in ", filePath);
+                    // Debug::LogError("Unresolved #include \"", incName, "\" in ", filePath);
                     std::exit(1);
                 }
                 result += PreprocessRecursive(resolved, gameAssets, engineAssets, includedFiles) + "\n";

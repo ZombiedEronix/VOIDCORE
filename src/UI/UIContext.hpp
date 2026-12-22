@@ -12,7 +12,7 @@
 #include "Structures/UIVertex.hpp"
 #include "Structures/Thickness.hpp"
 
-#include "Entity/Material.hpp"
+#include "Graphics/Material.hpp"
 
 struct UIBatch
 {

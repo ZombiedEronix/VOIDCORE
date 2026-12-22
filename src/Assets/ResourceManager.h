@@ -5,12 +5,12 @@
 #include <vector>
 
 #include "Assets/Texture.hpp"
-#include "Assets/Mesh.hpp"
+#include "Graphics/Mesh.hpp" //заменить на альтернативный
 #include "Assets/Shader.hpp"
 #include "File.hpp"
 #include "VPAKReading.hpp"
 #include "MaterialLoader.hpp"
-#include "Core/GarbageCollector/Ref.hpp"
+#include "GarbageCollector/Ref.hpp"
 #include "Assets/AssetRegistry.hpp"
 #include "Font.hpp"
 

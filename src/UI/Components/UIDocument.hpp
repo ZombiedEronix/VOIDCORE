@@ -1,7 +1,7 @@
 #pragma once
 #include <memory>
 
-#include "Entity/Components/Base/Behaviour.hpp"
+#include "Components/Base/Behaviour.hpp"
 #include "UI/Elements.hpp"
 
 class UIDocument : public Behaviour

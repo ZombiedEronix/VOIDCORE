@@ -3,7 +3,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-#include "Entity/Object.hpp"
+#include "Object.hpp"
 #include "UI/Structures/Size.hpp"
 
 struct Glyph

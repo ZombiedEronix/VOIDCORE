@@ -1,9 +1,8 @@
 #pragma once
 #include <vector>
 #include <type_traits>
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
-
+#include <Mathf.hpp>
+#include <Quaternion.hpp>
 namespace VoidCore
 {
     /// @brief Interpolation curve type between the current keyframe and the next one.
@@ -88,10 +87,10 @@ namespace VoidCore
 
         static T Interpolate(const T &a, const T &b, float t)
         {
-            if constexpr (std::is_same_v<T, glm::quat>)
-                return glm::slerp(a, b, t);
+            if constexpr (std::is_same_v<T, VoidCore::Quaternion>)
+                return VoidCore::Quaternion::Slerp(a, b, t);
             else
-                return glm::mix(a, b, t);
+                return VoidCore::Mathf::Lerp(a, b, t);
         }
     };
 }

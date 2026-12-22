@@ -8,7 +8,7 @@
 #include "Device/RHI.hpp"
 #include <tracy/Tracy.hpp>
 
-#include "Entity/Components/System/Camera.hpp"
+#include "Graphics/Components/Camera.hpp" // TMP
 
 #include "Graphics/Pipeline/IRenderPipeline.hpp"
 #include "Graphics/Queue/LightCommand.hpp"
@@ -20,6 +20,8 @@
 class GeometryRenderQueue;
 class Mesh;
 class Material;
+class IWindow;
+
 
 namespace VoidCore::Rendering
 {
@@ -29,7 +31,6 @@ namespace VoidCore::Rendering
 
 namespace VoidCore
 {
-	class Window;
 	class Camera;
 }
 
@@ -41,7 +42,7 @@ namespace VoidCore::Rendering
 		std::unordered_map<std::string, VoidCore::RHI::ITexture *> m_RenderTargets;
 
 		VoidCore::RHI::ICommandList *cmd = nullptr;
-		Window *windowPtr;
+		IWindow *windowPtr;
 		VoidCore::RHI::VRef<VoidCore::RHI::IBuffer> cameraBuffer;
 		VoidCore::RHI::VRef<VoidCore::RHI::IBuffer> instanceBuffer;
 		VoidCore::RHI::VRef<VoidCore::RHI::IBuffer> lightBuffer;
@@ -103,12 +104,12 @@ namespace VoidCore::Rendering
 		VoidCore::RHI::IBuffer *GetLightBuffer() const { return lightBuffer.get(); }
 		VoidCore::Rendering::IRenderPipeline *GetRenderPipeline() const { return renderPipeline; }
 		void UploadLightData();
-		Renderer(Window *window);
+		Renderer(IWindow *window);
 		~Renderer();
 
 		void SetCamera(Camera *camera);
 		void BeginFrame(VoidCore::RHI::ICommandList *commandList);
-		Window *GetWindow() { return windowPtr; }
+		// Window *GetWindow() { return windowPtr; }
 		void Submit(const Mesh *mesh, const Material *mat, const glm::mat4 &model);
 
 		void SubmitLight(LightCommand &info);

@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
-#include <glm/glm.hpp>
+#include <Vector3.hpp>
+#include <Quaternion.hpp>
 #include "IPhysicsBody.hpp"
 
 namespace VoidCore::Physics
@@ -22,9 +23,9 @@ namespace VoidCore::Physics
 
         virtual std::shared_ptr<IPhysicsBody> CreateRigidBody(
             ShapeType shapeType,
-            const glm::vec3 &sizeOrRadius,
-            const glm::vec3 &position,
-            const glm::quat &rotation,
+            const VoidCore::Vector3 &sizeOrRadius,
+            const VoidCore::Vector3 &position,
+            const VoidCore::Quaternion &rotation,
             BodyType bodyType,
             float mass = 1.0f) = 0;
 

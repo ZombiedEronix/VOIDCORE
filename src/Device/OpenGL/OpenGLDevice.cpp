@@ -1,7 +1,7 @@
 #include "OpenGLDevice.hpp"
 #include "OpenGLResources.hpp"
 #include "OpenGLConvert.hpp"
-#include "Core/Debug.h"
+#include "Debug.h"
 
 namespace VoidCore::RHI::OpenGL
 {

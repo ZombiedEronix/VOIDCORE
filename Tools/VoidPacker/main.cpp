@@ -47,7 +47,7 @@ bool ReadArguments(int argc, char **argv, PackerOptions &opts)
 
     if (opts.outputPak.empty())
     {
-        Debug::LogError("Usage: VoidPacker --engine-assets <dir> --game-assets <dir> --output <file.vpak> [--priority <N>] [--depend <other.vpak>] [--no-compress]\n");
+        // Debug::LogError("Usage: VoidPacker --engine-assets <dir> --game-assets <dir> --output <file.vpak> [--priority <N>] [--depend <other.vpak>] [--no-compress]\n");
         return false;
     }
     return true;
@@ -89,14 +89,14 @@ int main(int argc, char **argv)
 
     for (const auto &[relPath, fullPath] : filesToPack)
     {
-        Debug::Log("Building: ", relPath);
+        // Debug::Log("Building: ", relPath);
 
         if (fullPath.extension() == ".glsl")
         {
             std::string vsSrc, fsSrc;
             if (!ShaderPreprocessor::Preprocess(fullPath, opts.gameAssets, opts.engineAssets, vsSrc, fsSrc))
             {
-                Debug::LogError("Failed to preprocess shader: ", relPath);
+                // Debug::LogError("Failed to preprocess shader: ", relPath);
                 continue;
             }
 
@@ -105,7 +105,7 @@ int main(int argc, char **argv)
 
             if (vsBin.empty() || fsBin.empty())
             {
-                Debug::LogError("Failed to compile shader: ", relPath);
+                // Debug::LogError("Failed to compile shader: ", relPath);
                 return 1;
             }
 
@@ -121,7 +121,7 @@ int main(int argc, char **argv)
 
             if (!VoidCore::VCMT::Compiler::CompileFromFile(fullPath.string(), vcmtBin))
             {
-                Debug::LogError("Failed to compile material: ", relPath);
+                // Debug::LogError("Failed to compile material: ", relPath);
                 return 1;
             }
 
@@ -133,7 +133,7 @@ int main(int argc, char **argv)
         {
             if (!writer.AddFileFromDisk(relPath, fullPath.string(), !opts.noCompress))
             {
-                Debug::LogError("Failed to read file: ", fullPath);
+                // Debug::LogError("Failed to read file: ", fullPath);
                 continue;
             }
             ++packedCount;
@@ -143,10 +143,10 @@ int main(int argc, char **argv)
     fs::create_directories(opts.outputPak.parent_path());
     if (!writer.Build(opts.outputPak.string()))
     {
-        Debug::LogError("Failed to write output VPAK: ", opts.outputPak, "\n");
+        // Debug::LogError("Failed to write output VPAK: ", opts.outputPak, "\n");
         return 1;
     }
 
-    Debug::Log("Packed ", packedCount, " assets into ", opts.outputPak, "\n");
+    // Debug::Log("Packed ", packedCount, " assets into ", opts.outputPak, "\n");
     return 0;
 }

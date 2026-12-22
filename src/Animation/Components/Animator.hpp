@@ -3,9 +3,9 @@
 #include <functional>
 #include <cmath>
 #include "../AnimationClip.hpp"
-#include "Core/EngineTime.h"
+#include "EngineTime.h"
 
-#include "Entity/Components/Base/Component.hpp"
+#include "Components/Base/Component.hpp"
 
 namespace VoidCore
 {

@@ -3,7 +3,7 @@
 #include <spirv-reflect/spirv_reflect.c>
 
 #include "Shader.hpp"
-#include "Core/Debug.h"
+#include "Debug.h"
 #include "VCSP/VCSP.hpp"
 #include <cstring>
 #include <algorithm>

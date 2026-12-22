@@ -1,10 +1,9 @@
 #include "Graphics/Pass/UIPass.hpp"
-
 #include <algorithm>
 #include <cstddef>
 
 #include "Assets/ResourceManager.h"
-#include "Core/Debug.h"
+#include "Debug.h"
 #include "Graphics/Renderer.hpp"
 
 namespace VoidCore::Rendering
@@ -21,7 +20,7 @@ namespace VoidCore::Rendering
         sd.addressU = AddressMode::ClampToEdge;
         sd.addressV = AddressMode::ClampToEdge;
         sd.debugName = "UISampler";
-        OnResize(Window::GetWidth(), Window::GetHeight());
+        // OnResize(Window::GetWidth(), Window::GetHeight());
         sampler = GetDevice().CreateSampler(sd);
 
         EnsureBuffers(0, 0);

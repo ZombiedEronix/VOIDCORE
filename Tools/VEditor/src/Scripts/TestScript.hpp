@@ -1,5 +1,5 @@
-#include "Entity/Components/Base/Behaviour.hpp"
-#include "Core/Debug.h"
+#include "Components/Base/Behaviour.hpp"
+#include "Debug.h"
 
 class TestScript : public Behaviour
 {

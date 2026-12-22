@@ -2,7 +2,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "OBJImporter.hpp"
-#include "Core/Debug.h"
+#include "Debug.h"
 
 bool OBJImporter::LoadOBJStream(std::istream &bytes, std::vector<Vertex> &outVertices, std::vector<unsigned int> &outIndices)
 {

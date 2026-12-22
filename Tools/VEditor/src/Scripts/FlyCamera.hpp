@@ -2,11 +2,11 @@
 #include <algorithm>
 #include <cmath>
 #include <glm/glm.hpp>
-#include "Entity/Components/Base/Behaviour.hpp"
-#include "Entity/GameObject.hpp"
+#include "Components/Base/Behaviour.hpp"
+#include "GameObject.hpp"
 #include "Input/Input.hpp"
 #include "Input/Cursor.hpp"
-#include "Core/EngineTime.h"
+#include "EngineTime.h"
 
 class FlyCamera : public Behaviour
 {

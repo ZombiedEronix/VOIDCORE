@@ -1,5 +1,5 @@
 #include "Font.hpp"
-#include "Core/Debug.h"
+#include "Debug.h"
 
 #include <algorithm>
 #include <cmath>

@@ -2,7 +2,7 @@
 #include <shaderc/shaderc.hpp>
 #include <vector>
 #include <string>
-#include "Core/Debug.h"
+// #include "Debug.h"
 
 namespace VoidPacker::GLSL
 {
@@ -36,7 +36,7 @@ namespace VoidPacker::GLSL
 
             if (result.GetCompilationStatus() != shaderc_compilation_status_success)
             {
-                Debug::LogError("SPIR-V Compilation error in ", debugName, ":\n", result.GetErrorMessage());
+                // Debug::LogError("SPIR-V Compilation error in ", debugName, ":\n", result.GetErrorMessage());
                 return {};
             }
 

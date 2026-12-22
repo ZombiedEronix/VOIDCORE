@@ -1,6 +1,6 @@
 #include "Texture.hpp"
 #include <stb_image.h>
-#include "Core/Debug.h"
+#include "Debug.h"
 
 using namespace VoidCore::RHI;
 

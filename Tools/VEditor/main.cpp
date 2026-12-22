@@ -1,14 +1,14 @@
-#include "Core/Engine.h"
-#include "Core/Window.h"
-#include "Core/SceneManagement/SceneManager.hpp"
-#include "Core/SceneManagement/Scene.hpp"
+#include "Engine.h"
+
+#include "SceneManagement/SceneManager.hpp"
+#include "SceneManagement/Scene.hpp"
 
 #include "Assets/ResourceManager.h"
-#include "Entity/GameObject.hpp"
-#include "Entity/Components/System/Camera.hpp"
+#include "GameObject.hpp"
+#include "Graphics/Components/Camera.hpp" // TMP
 #include "UI/Components/UICanvas.hpp"
 #include "UI/Components/UIDocument.hpp"
-#include "Entity/Components/System/Lighting/Light.hpp"
+#include "Graphics/Components/Lighting/Light.hpp"
 
 #include "UI/Elements.hpp"
 #include "Input/Input.hpp"

@@ -1,5 +1,5 @@
 #pragma once
-#include "Core/GarbageCollector/Ref.hpp"
+#include "GarbageCollector/Ref.hpp"
 #include "UI/Components/UICanvas.hpp"
 
 class EditorController : public Behaviour

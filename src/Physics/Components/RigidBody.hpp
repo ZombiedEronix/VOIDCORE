@@ -1,13 +1,11 @@
 #pragma once
-#include "Entity/Components/Base/Behaviour.hpp"
-#include "Entity/Components/System/Transform.hpp"
+#include "Components/Base/Behaviour.hpp"
+#include "Components/System/Transform.hpp"
 #include "Physics/IPhysicsWorld.hpp"
 #include "Physics/IPhysicsBody.hpp"
+#include "SceneManagement/SceneManager.hpp"
 #include <memory>
-#include <glm/gtc/quaternion.hpp>
-#include <glm/gtx/euler_angles.hpp>
 
-#include "Core/SceneManagement/SceneManager.hpp"
 namespace VoidCore
 {
     class RigidBody : public Behaviour
@@ -15,7 +13,7 @@ namespace VoidCore
     public:
         Physics::BodyType bodyType = Physics::BodyType::Dynamic;
         Physics::ShapeType shapeType = Physics::ShapeType::Box;
-        glm::vec3 size{1.0f, 1.0f, 1.0f};
+        VoidCore::Vector3 size{1.0f, 1.0f, 1.0f};
         float mass = 1.0f;
 
         std::shared_ptr<Physics::IPhysicsBody> physicsBody;
@@ -27,17 +25,16 @@ namespace VoidCore
             if (!world || physicsBody) return;
 
             Transform* transform = gameObject ? gameObject->GetComponent<Transform>() : nullptr;
-            glm::vec3 pos = transform ? transform->GetPosition() : glm::vec3(0.0f);
+            VoidCore::Vector3 pos = transform ? transform->GetPosition() : VoidCore::Vector3::Zero();
             
-            glm::vec3 scale = transform ? transform->GetScale() : glm::vec3(1.0f);
-            glm::vec3 actualSize = size * scale;
-            glm::vec3 halfExtents = actualSize * 0.5f;
+            VoidCore::Vector3 scale = transform ? transform->GetScale() : VoidCore::Vector3::One();
+            VoidCore::Vector3 actualSize = { size.x * scale.x, size.y * scale.y, size.z * scale.z };
+            VoidCore::Vector3 halfExtents = actualSize * 0.5f;
 
-            glm::quat rot = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+            VoidCore::Quaternion rot = VoidCore::Quaternion::Identity();
             if (transform)
             {
-                glm::vec3 eulerRad = glm::radians(transform->GetRotation());
-                rot = glm::quat(eulerRad);
+                rot = VoidCore::Quaternion::Euler(transform->GetRotation());
             }
 
             physicsBody = world->CreateRigidBody(shapeType, halfExtents, pos, rot, bodyType, mass);
@@ -52,12 +49,10 @@ namespace VoidCore
                 {
                     if (bodyType == Physics::BodyType::Dynamic)
                     {
-                        glm::vec3 p = physicsBody->GetPosition();
-                        transform->SetPosition(p);
+                        transform->SetPosition(physicsBody->GetPosition());
 
-                        glm::quat q = physicsBody->GetRotation();
-                        glm::vec3 eulerDeg = glm::degrees(glm::eulerAngles(q));
-                        transform->SetRotation(eulerDeg);
+                        VoidCore::Quaternion q = physicsBody->GetRotation();
+                        transform->SetRotation(q.EulerAngles());
                     }
                     else
                     {

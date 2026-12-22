@@ -1,11 +1,13 @@
 #include "Input.hpp"
 
+using namespace VoidCore;
+
 void Input::NewFrame()
 {
     keysPressedThisFrame.clear();
     mouseButtonsPressedThisFrame.clear();
-    mouseDelta = glm::vec2(0);
-    mouseScroll = glm::vec2(0);
+    mouseDelta = Vector2(0);
+    mouseScroll = Vector2(0);
 }
 
 void Input::ProcessEvent(const SDL_Event &event)
@@ -31,8 +33,8 @@ void Input::ProcessEvent(const SDL_Event &event)
     }
     else if (event.type == SDL_EVENT_MOUSE_MOTION)
     {
-        mousePosition = glm::vec2(event.motion.x, event.motion.y);
-        mouseDelta += glm::vec2(event.motion.xrel, event.motion.yrel);
+        mousePosition = Vector2(event.motion.x, event.motion.y);
+        mouseDelta += Vector2(event.motion.xrel, event.motion.yrel);
     }
     else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
     {
