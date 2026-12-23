@@ -37,3 +37,7 @@ target_compile_definitions(VOID_CORE PRIVATE STB_IMAGE_IMPLEMENTATION )
 target_link_libraries(VOID_CORE PUBLIC VPAK)
 target_link_libraries(VOID_CORE PUBLIC VCMT)
 target_link_libraries(VOID_CORE PUBLIC VCSP)
+
+#!!
+target_link_libraries(VOID_CORE PUBLIC VOIDCORE::GRAPHICS)
+

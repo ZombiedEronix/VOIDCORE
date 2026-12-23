@@ -28,6 +28,19 @@ namespace VoidCore
         constexpr Vector3Int operator/(int s) const { return {x / s, y / s, z / s}; }
         constexpr Vector3Int operator-() const { return {-x, -y, -z}; }
 
+        static constexpr Vector3Int Max(Vector3Int v1, Vector3Int v2) { return std::max(v1, v2); }
+        static constexpr Vector3Int Min(Vector3Int v1, Vector3Int v2) { return std::min(v1, v2); }
+
+        static Vector3Int Min(const Vector3Int &a, const Vector3Int &b)
+        {
+            return {std::min(a.x, b.x), std::min(a.y, b.y), std::min(a.z, b.z)};
+        }
+
+        static Vector3Int Max(const Vector3Int &a, const Vector3Int &b)
+        {
+            return {std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z)};
+        }
+
         Vector3Int &operator+=(const Vector3Int &r)
         {
             x += r.x;

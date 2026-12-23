@@ -2,12 +2,12 @@
 
 #=================VOID_CORE::PLATFORM::SDL3=================#
 add_library(VOID_CORE_SDL3 OBJECT
- SDL3/Window.cpp
+ src/Window.cpp
 )
 set(MATH_VISIBILITY PUBLIC)
 
 target_link_libraries(VOID_CORE_SDL3 ${MATH_VISIBILITY}
-    VOIDCORE
+    VOID_CORE
     SDL3
 )
 

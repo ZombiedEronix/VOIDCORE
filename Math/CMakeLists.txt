@@ -7,7 +7,7 @@ else()
     set(MATH_VISIBILITY INTERFACE)
 endif()
 
-add_library(VOID_CORE::MATH ALIAS VOID_CORE_MATH)
+add_library(VOIDCORE::MATH ALIAS VOID_CORE_MATH)
 
 target_compile_definitions(VOID_CORE_MATH ${MATH_VISIBILITY}
     GLM_ENABLE_EXPERIMENTAL

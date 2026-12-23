@@ -11,12 +11,12 @@
 // #include "Graphics/Components/Lighting/Light.hpp"
 
 // #include "UI/Elements.hpp"
-#include "Input/Input.hpp"
+// #include "Input/Input.hpp"
 
 #include "Viewport/Gizmo.hpp"
 #include "Viewport/GizmoPass.hpp"
 #include "Graphics/Pass/RenderPassEvent.hpp"
-#include "Scripts/FlyCamera.hpp"
+// #include "Scripts/FlyCamera.hpp"
 // #include "Scripts/EditorController.hpp"
 #include "Graphics/Components/MeshRenderer.hpp"
 // #include "Animation/Components/Animator.hpp"
@@ -84,6 +84,8 @@ int main()
     auto* window = WindowManager::CreateWindow(desc);
     if (!window)
         return -1;
+
+    window->Show();
 
     auto renderDevice = VoidCore::RHI::CreateRenderDevice(desc.graphicsAPI);
     VoidCore::RHI::DeviceDesc devDesc{};

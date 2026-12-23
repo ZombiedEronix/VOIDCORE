@@ -23,6 +23,6 @@
 	url = https://github.com/wolfpld/tracy
 	shallow = true
 [submodule "libs/SDL3"]
-	path = Platforms/VCSDL3/libs/SDL3
+	path = Platforms/SDL3/libs/SDL3
 	url = https://github.com/libsdl-org/SDL.git
 	shallow = true

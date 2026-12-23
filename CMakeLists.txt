@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
-project(VoidCore LANGUAGES C CXX)
+
+include(CMakeDependentOption)
+project(VOIDCORE_ENGINE LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -7,6 +9,49 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(WIN32)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
+
+option(VOID_NO_AUDIO "Disable audio subsystem" OFF)
+
+#============================================================
+set(VOID_GRAPHICS_BACKEND "OpenGL" CACHE STRING "Graphics Backend")
+set_property(CACHE VOID_GRAPHICS_BACKEND PROPERTY STRINGS "OpenGL" "NONE")
+
+set(VALID_GFX_BACKENDS "OpenGL" "NONE")
+if(NOT VOID_GRAPHICS_BACKEND IN_LIST VALID_GFX_BACKENDS)
+    message(FATAL_ERROR "Invalid graphics backend: '${VOID_GRAPHICS_BACKEND}'. Available: ${VALID_GFX_BACKENDS}")
+endif()
+
+if(VOID_GRAPHICS_BACKEND STREQUAL "DirectX 11" AND NOT WIN32)
+    message(FATAL_ERROR "DirectX 11 is only supported on Windows (7 and high)!")
+endif()
+#============================================================
+
+#============================================================
+set(VOID_WINDOW_BACKEND "SDL3" CACHE STRING "Window Backend")
+set_property(CACHE VOID_WINDOW_BACKEND PROPERTY STRINGS "SDL3" "GLFW" "NONE")
+
+set(VALID_WINDOW_BACKENDS "SDL3" "NONE")
+if(NOT VOID_WINDOW_BACKEND IN_LIST VALID_WINDOW_BACKENDS)
+    message(FATAL_ERROR "Invalid window backend: '${VOID_WINDOW_BACKEND}'. Available: ${VALID_WINDOW_BACKENDS}")
+endif()
+#============================================================
+
+#============================================================
+option(VOID_HEADLESS "Headless mode (Server)" OFF)
+if(VOID_HEADLESS)
+    set(VOID_WINDOW_BACKEND "NONE")
+    set(VOID_GRAPHICS_BACKEND "NONE")
+    set(VOID_NO_AUDIO ON)
+endif()
+#============================================================
+
+message(STATUS "=== VOIDCORE Configuration ===")
+message(STATUS "  Headless mode : ${VOID_HEADLESS}")
+message(STATUS "  Window        : ${VOID_WINDOW_BACKEND}")
+message(STATUS "  Graphics      : ${VOID_GRAPHICS_BACKEND}")
+message(STATUS "  No Audio      : ${VOID_NO_AUDIO}")
+message(STATUS "==============================")
+
 
 #=================VOIDCORE ENGINE=================
 file(GLOB_RECURSE ENGINE_SOURCES
@@ -17,9 +62,9 @@ file(GLOB_RECURSE ENGINE_SOURCES
 )
 
 
-add_library(VOIDCORE OBJECT ${ENGINE_SOURCES})
+add_library(ENGINE OBJECT ${ENGINE_SOURCES})
 
-target_include_directories(VOIDCORE PUBLIC #!!
+target_include_directories(ENGINE PUBLIC #!!
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Core
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Math
@@ -28,22 +73,21 @@ target_include_directories(VOIDCORE PUBLIC #!!
 )
 #=================VOIDCORE ENGINE=================
 
-#=================GIT=================
-find_package(Git QUIET)
-if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
-    execute_process( COMMAND ${GIT_EXECUTABLE} submodule update --init --recursive --depth 1 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} RESULT_VARIABLE GIT_SUBMOD_RESULT )
-    if(NOT GIT_SUBMOD_RESULT EQUAL "0")
-        message(FATAL_ERROR "git submodule update --init --recursive failed with ${GIT_SUBMOD_RESULT}")
-    endif()
+
+if(VOID_WINDOW_BACKEND STREQUAL "SDL3")
+    add_subdirectory(${CMAKE_SOURCE_DIR}/Platforms/SDL3 ${CMAKE_BINARY_DIR}/SDL3)
+    target_sources(ENGINE PRIVATE $<TARGET_OBJECTS:VOID_CORE_SDL3>)
+    target_link_libraries(ENGINE PRIVATE VOID_CORE_SDL3)
 endif()
-#=================GIT=================
+
 
 #=================MODULES=================#
 add_subdirectory(Core)
+add_subdirectory(Graphics)
 add_subdirectory(Math)
 #=================LINK=================#
-target_link_libraries(VOIDCORE PUBLIC VOID_CORE)
-target_link_libraries(VOIDCORE PUBLIC VOID_CORE_MATH)
+target_link_libraries(ENGINE PUBLIC VOID_CORE)
+target_link_libraries(ENGINE PUBLIC VOIDCORE::MATH)
 #=================MODULES=================#
 
 #=================VULKAN=================
@@ -84,27 +128,8 @@ target_include_directories(Jolt PRIVATE
 "${CMAKE_CURRENT_SOURCE_DIR}/libs/Jolt"
 )
 
-target_link_libraries(VOIDCORE PRIVATE Jolt )
+target_link_libraries(ENGINE PRIVATE Jolt )
 #=================Jolt Physics=================#
-
-#=================MODULES=================#
-# function(void_add_module MODULE_NAME DEFAULT_STATE)
-#     set(OPT_NAME "VOID_MODULE_${MODULE_NAME}")
-#     option(${OPT_NAME} "Enable ${MODULE_NAME} module" ${DEFAULT_STATE})
-
-#     if(${OPT_NAME})
-#         add_library(Void_${MODULE_NAME} OBJECT ${ARGN})
-
-#         target_link_libraries(Void_${MODULE_NAME} PRIVATE VoidCore)
-
-#         set_property(GLOBAL APPEND PROPERTY VOID_ACTIVE_MODULES $<TARGET_OBJECTS:Void_${MODULE_NAME}>)
-#         message(STATUS "[VoidCore] Module ENABLED:  ${MODULE_NAME}")
-#     else()
-#         message(STATUS "[VoidCore] Module DISABLED: ${MODULE_NAME}")
-#     endif()
-# endfunction()
-#=================MODULES=================#
-
 
 #=================BUILD ASSETS=================#
 function(voidcore_build_assets TARGET_NAME GAME_ASSETS_DIR)
@@ -130,9 +155,9 @@ endfunction()
 #=================BUILD ASSETS=================#
 
 #=================LIBRARIES=================#
-add_subdirectory(formats/VPAK)
-add_subdirectory(formats/VCMT)
-add_subdirectory(formats/VCSP)
+add_subdirectory(Formats/VPAK)
+add_subdirectory(Formats/VCMT)
+add_subdirectory(Formats/VCSP)
 #=================LIBRARIES=================#
 
 #=================Utils=================#

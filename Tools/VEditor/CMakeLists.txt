@@ -13,6 +13,6 @@ target_include_directories(VEditor PRIVATE
     "${CMAKE_SOURCE_DIR}/libs/include"
 )
 
-target_link_libraries(VEditor PRIVATE VOIDCORE)
+target_link_libraries(VEditor PRIVATE ENGINE)
 
 voidcore_build_assets(VEditor "${CMAKE_CURRENT_SOURCE_DIR}/Assets")

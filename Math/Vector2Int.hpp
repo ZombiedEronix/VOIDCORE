@@ -25,6 +25,16 @@ namespace VoidCore
         static constexpr Vector2Int Right() { return {1, 0}; }
         static constexpr Vector2Int Left() { return {-1, 0}; }
 
+        static Vector2Int Min(const Vector2Int &a, const Vector2Int &b)
+        {
+            return {std::min(a.x, b.x), std::min(a.y, b.y)};
+        }
+
+        static Vector2Int Max(const Vector2Int &a, const Vector2Int &b)
+        {
+            return {std::max(a.x, b.x), std::max(a.y, b.y)};
+        }
+
         constexpr Vector2Int operator+(const Vector2Int &r) const { return {x + r.x, y + r.y}; }
         constexpr Vector2Int operator-(const Vector2Int &r) const { return {x - r.x, y - r.y}; }
         constexpr Vector2Int operator*(int s) const { return {x * s, y * s}; }

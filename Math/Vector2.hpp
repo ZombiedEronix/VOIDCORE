@@ -25,6 +25,16 @@ namespace VoidCore
         static constexpr Vector2 Right() { return {1.0f, 0.0f}; }
         static constexpr Vector2 Left() { return {-1.0f, 0.0f}; }
 
+        static Vector2 Min(const Vector2 &a, const Vector2 &b)
+        {
+            return {std::min(a.x, b.x), std::min(a.y, b.y)};
+        }
+
+        static Vector2 Max(const Vector2 &a, const Vector2 &b)
+        {
+            return {std::max(a.x, b.x), std::max(a.y, b.y)};
+        }
+
         float Magnitude() const { return glm::length(glm::vec2(*this)); }
         float SqrMagnitude() const { return glm::length2(glm::vec2(*this)); }
 

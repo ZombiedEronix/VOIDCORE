@@ -2,7 +2,7 @@
 #include "Platform/IWindow.hpp"
 #include <SDL3/SDL.h>
 
-namespace VoidCore::Platform::SDL3 {
+namespace VoidCore::Platform {
 
     class Window final : public IWindow {
     public:

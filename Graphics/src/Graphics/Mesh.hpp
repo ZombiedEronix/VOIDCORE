@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "Vertex.hpp"
+#include "Graphics/Vertex.hpp"
 #include "Device/RHI.hpp"
 #include "Object.hpp"
 

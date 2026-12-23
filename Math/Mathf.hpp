@@ -19,6 +19,7 @@ namespace VoidCore
         static float Abs(float f) { return std::abs(f); }
         static float Sin(float f) { return std::sin(f); }
         static float Cos(float f) { return std::cos(f); }
+
         static float Tan(float f) { return std::tan(f); }
         static float Atan2(float y, float x) { return std::atan2(y, x); }
         static float Sqrt(float f) { return std::sqrt(f); }

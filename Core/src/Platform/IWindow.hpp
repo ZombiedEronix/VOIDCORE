@@ -11,7 +11,7 @@ namespace VoidCore::Platform {
         int height = 720;
         bool resizable = true;
         bool fullscreen = false;
-        bool hidden = false;
+        bool hidden = true;
         RHI::GraphicsAPI graphicsAPI = RHI::GraphicsAPI::OpenGL;
     };
 
