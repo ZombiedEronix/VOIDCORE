@@ -15,7 +15,7 @@
 	url = https://github.com/zeux/pugixml
 	shallow = true
 [submodule "libs/stb"]
-	path = libs/stb
+	path = Core/libs/stb
 	url = https://github.com/nothings/stb
 	shallow = true
 [submodule "libs/Tracy"]
@@ -23,6 +23,6 @@
 	url = https://github.com/wolfpld/tracy
 	shallow = true
 [submodule "libs/SDL3"]
-	path = libs/SDL3
+	path = Platforms/VCSDL3/libs/SDL3
 	url = https://github.com/libsdl-org/SDL.git
 	shallow = true

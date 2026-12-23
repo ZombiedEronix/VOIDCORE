@@ -18,26 +18,26 @@ public:
     static void SetLockState(CursorLockMode mode)
     {
         lockState = mode;
-        SDL_Window *activeWindow = SDL_GetKeyboardFocus();
-        if (!activeWindow)
-            return;
+        // SDL_Window *activeWindow = SDL_GetKeyboardFocus();
+        // if (!activeWindow)
+            // return;
 
         if (mode == CursorLockMode::Locked)
         {
-            SDL_SetWindowRelativeMouseMode(activeWindow, true);
+            // SDL_SetWindowRelativeMouseMode(activeWindow, true);
         }
         else if (mode == CursorLockMode::Confined)
         {
-            SDL_SetWindowRelativeMouseMode(activeWindow, false);
-            SDL_SetWindowMouseGrab(activeWindow, true);
-            SDL_ShowCursor();
+            // SDL_SetWindowRelativeMouseMode(activeWindow, false);
+            // SDL_SetWindowMouseGrab(activeWindow, true);
+            // SDL_ShowCursor();
         }
         else
         {
-            SDL_SetWindowRelativeMouseMode(activeWindow, false);
-            SDL_SetWindowMouseGrab(activeWindow, false);
-            if (isVisible)
-                SDL_ShowCursor();
+            // SDL_SetWindowRelativeMouseMode(activeWindow, false);
+            // SDL_SetWindowMouseGrab(activeWindow, false);
+            // if (isVisible)
+            //     SDL_ShowCursor();
         }
     }
 
@@ -46,17 +46,17 @@ public:
         isVisible = visible;
         if (lockState != CursorLockMode::Locked)
         {
-            if (visible)
-                SDL_ShowCursor();
-            else
-                SDL_HideCursor();
+            // if (visible)
+            //     SDL_ShowCursor();
+            // else
+            //     SDL_HideCursor();
         }
     }
 
     static void SetCursorTexture(SDL_Cursor *texture)
     {
-        if (texture)
-            SDL_SetCursor(texture);
+        // if (texture)
+        //     SDL_SetCursor(texture);
     }
 
     static CursorLockMode GetLockState() { return lockState; }

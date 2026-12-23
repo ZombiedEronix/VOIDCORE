@@ -14,7 +14,6 @@ file(GLOB_RECURSE ENGINE_SOURCES
     "src/*.c"
     "src/*.h"
     "libs/pugixml/pugixml.cpp"
-    "libs/glad/*.h"
 )
 
 
@@ -22,7 +21,9 @@ add_library(VOIDCORE OBJECT ${ENGINE_SOURCES})
 
 target_include_directories(VOIDCORE PUBLIC #!!
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Core
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Math
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/spirv-reflect
     ${CMAKE_CURRENT_SOURCE_DIR}/libs/pugixml/src
 )
 #=================VOIDCORE ENGINE=================
@@ -37,7 +38,13 @@ if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
 endif()
 #=================GIT=================
 
-
+#=================MODULES=================#
+add_subdirectory(Core)
+add_subdirectory(Math)
+#=================LINK=================#
+target_link_libraries(VOIDCORE PUBLIC VOID_CORE)
+target_link_libraries(VOIDCORE PUBLIC VOID_CORE_MATH)
+#=================MODULES=================#
 
 #=================VULKAN=================
 if(WIN32)
@@ -57,19 +64,14 @@ else()
     add_library(shaderc_target ALIAS PkgConfig::SHADERC)
 endif()
 
-target_link_libraries(VOIDCORE PUBLIC shaderc_target)
+
+target_include_directories(VOID_CORE PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/spirv-reflect
+)
+
+target_link_libraries(VOID_CORE PRIVATE shaderc_target)
 #=================VULKAN=================
 
-#=================VPAK=================#
-target_link_libraries(VOIDCORE PUBLIC VPAK)
-#=================VPAK=================#
-#=================VMAT=================#
-target_link_libraries(VOIDCORE PUBLIC VCMT)
-#=================VMAT=================#
-
-#=================VMAT=================#
-target_link_libraries(VOIDCORE PUBLIC VCSP)
-#=================VMAT=================#
 
 #=================Jolt Physics=================#
 file(GLOB_RECURSE JOLT_SOURCES 
@@ -78,56 +80,12 @@ file(GLOB_RECURSE JOLT_SOURCES
 
 add_library(Jolt STATIC ${JOLT_SOURCES})
 
-target_include_directories(Jolt PUBLIC 
+target_include_directories(Jolt PRIVATE 
 "${CMAKE_CURRENT_SOURCE_DIR}/libs/Jolt"
 )
 
 target_link_libraries(VOIDCORE PRIVATE Jolt )
-
-# if(MSVC)
-#     target_compile_options(Jolt PRIVATE /arch:AVX2) #/arch:AVX2
-# else()
-    #target_compile_options(Jolt PRIVATE -march=native)
-# endif()
 #=================Jolt Physics=================#
-
-
-#=================TRACY=================
-option(TRACY_ENABLE "Enable Tracy profiler" OFF)
-
-add_library(Tracy OBJECT
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/Tracy/public/TracyClient.cpp
-)
-
-target_include_directories(Tracy PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/Tracy/public
-)
-
-if(TRACY_ENABLE)
-    target_compile_definitions(Tracy PUBLIC TRACY_ENABLE)
-endif()
-
-if(WIN32)
-    target_link_libraries(Tracy PUBLIC secur32 ws2_32 dbghelp)
-endif()
-
-target_link_libraries(VOIDCORE PUBLIC Tracy)
-#=================TRACY=================
-
-#=================GL=================
-if(WIN32)
-    target_link_libraries(VOIDCORE PRIVATE opengl32)
-else()
-    target_link_libraries(VOIDCORE PRIVATE GL pthread dl)
-endif()
-#=================GL=================
-
-#=================STB=================
-target_include_directories(VOIDCORE PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/libs/stb/
-)
-target_compile_definitions(VOIDCORE PRIVATE STB_IMAGE_IMPLEMENTATION )
-#=================STB=================
 
 #=================MODULES=================#
 # function(void_add_module MODULE_NAME DEFAULT_STATE)
@@ -171,15 +129,6 @@ function(voidcore_build_assets TARGET_NAME GAME_ASSETS_DIR)
 endfunction()
 #=================BUILD ASSETS=================#
 
-#=================MODULES=================#
-add_subdirectory(Core)
-add_subdirectory(Math)
-#=================MODULES=================#
-
-target_link_libraries(VOIDCORE PUBLIC VOID_CORE)
-target_link_libraries(VOIDCORE PUBLIC VOID_CORE_MATH)
-
-
 #=================LIBRARIES=================#
 add_subdirectory(formats/VPAK)
 add_subdirectory(formats/VCMT)
@@ -188,6 +137,8 @@ add_subdirectory(formats/VCSP)
 
 #=================Utils=================#
 add_subdirectory(Tools/VoidPacker)
-# add_subdirectory(Tools/VEditor)
+add_subdirectory(Tools/VEditor)
 add_subdirectory(Tools/VPAKTree)
 #=================Utils=================#
+
+
