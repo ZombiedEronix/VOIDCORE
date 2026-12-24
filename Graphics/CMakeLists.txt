@@ -10,6 +10,6 @@ target_include_directories(VOID_CORE_GRAPHICS PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-target_link_libraries(VOID_CORE_GRAPHICS PUBLIC VOID_CORE)
+target_link_libraries(VOID_CORE_GRAPHICS PUBLIC VOIDCORE)
 
 target_link_libraries(VOID_CORE_GRAPHICS PUBLIC VOIDCORE::MATH)

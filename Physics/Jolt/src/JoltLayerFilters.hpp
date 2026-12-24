@@ -15,33 +15,14 @@ namespace VoidCore::Physics::JoltBackend
     class BPLayerInterfaceImpl final : public JPH::BroadPhaseLayerInterface
     {
     public:
-        BPLayerInterfaceImpl()
-        {
-            mObjectToBroadPhase[Layers::NON_MOVING] = JPH::BroadPhaseLayer(0);
-            mObjectToBroadPhase[Layers::MOVING] = JPH::BroadPhaseLayer(1);
-        }
+        BPLayerInterfaceImpl();
 
-        JPH::uint GetNumBroadPhaseLayers() const override
-        {
-            return 2;
-        }
+        JPH::uint GetNumBroadPhaseLayers() const override;
 
-        JPH::BroadPhaseLayer GetBroadPhaseLayer(JPH::ObjectLayer inLayer) const override
-        {
-            JPH_ASSERT(inLayer < Layers::NUM_LAYERS);
-            return mObjectToBroadPhase[inLayer];
-        }
+        JPH::BroadPhaseLayer GetBroadPhaseLayer(JPH::ObjectLayer inLayer) const override;
 
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
-        const char *GetBroadPhaseLayerName(JPH::BroadPhaseLayer inLayer) const override
-        {
-            switch ((JPH::uint)(inLayer))
-            {
-            case 0: return "NON_MOVING";
-            case 1: return "MOVING";
-            default: return "UNKNOWN";
-            }
-        }
+        const char *GetBroadPhaseLayerName(JPH::BroadPhaseLayer inLayer) const override;
 #endif
 
     private:
@@ -51,36 +32,12 @@ namespace VoidCore::Physics::JoltBackend
     class ObjectVsBroadPhaseLayerFilterImpl : public JPH::ObjectVsBroadPhaseLayerFilter
     {
     public:
-        bool ShouldCollide(JPH::ObjectLayer inLayer1, JPH::BroadPhaseLayer inLayer2) const override
-        {
-            switch (inLayer1)
-            {
-            case Layers::NON_MOVING:
-                return inLayer2 == JPH::BroadPhaseLayer(1);
-            case Layers::MOVING:
-                return true;
-            default:
-                JPH_ASSERT(false);
-                return false;
-            }
-        }
+        bool ShouldCollide(JPH::ObjectLayer inLayer1, JPH::BroadPhaseLayer inLayer2) const override;
     };
 
     class ObjectLayerPairFilterImpl : public JPH::ObjectLayerPairFilter
     {
     public:
-        bool ShouldCollide(JPH::ObjectLayer inLayer1, JPH::ObjectLayer inLayer2) const override
-        {
-            switch (inLayer1)
-            {
-            case Layers::NON_MOVING:
-                return inLayer2 == Layers::MOVING;
-            case Layers::MOVING:
-                return true;
-            default:
-                JPH_ASSERT(false);
-                return false;
-            }
-        }
+        bool ShouldCollide(JPH::ObjectLayer inLayer1, JPH::ObjectLayer inLayer2) const override;
     };
 }

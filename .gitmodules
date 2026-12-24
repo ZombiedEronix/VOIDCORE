@@ -1,5 +1,5 @@
 [submodule "libs/Jolt"]
-	path = libs/Jolt
+	path = Physics/Jolt/libs/Jolt
 	url = https://github.com/jrouwe/JoltPhysics.git
 	shallow = true
 [submodule "libs/glm"]
@@ -7,11 +7,11 @@
 	url = https://github.com/g-truc/glm
 	shallow = true
 [submodule "libs/spirv-reflect"]
-	path = libs/spirv-reflect
+	path = Core/libs/spirv-reflect
 	url = https://github.com/KhronosGroup/SPIRV-Reflect
 	shallow = true
 [submodule "libs/pugixml"]
-	path = libs/pugixml
+	path = UI/libs/pugixml
 	url = https://github.com/zeux/pugixml
 	shallow = true
 [submodule "libs/stb"]
