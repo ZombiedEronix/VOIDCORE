@@ -8,8 +8,6 @@
 
 #include "Loop.hpp"
 
-#include "Platform/WindowManager.hpp"
-
 namespace VoidCore::Core
 {
     using namespace VoidCore::SceneManagement;

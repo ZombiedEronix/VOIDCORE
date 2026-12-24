@@ -13,7 +13,6 @@
 #include "Matrix4x4.hpp"
 
 /// TEMPORARY SOLUTION
-#include "Assets/ResourceManager.h"
 #include "Platform/IWindow.hpp"
 
 using namespace VoidCore::RHI;

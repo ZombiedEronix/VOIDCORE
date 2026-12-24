@@ -4,9 +4,11 @@
 #include "SceneManagement/Scene.hpp"
 
 #include "GameObject.hpp"
+
 #include "Device/RenderDevice.hpp"
-#include "Assets/ResourceManager.hpp"
 #include "Platform/WindowManager.hpp"
+
+#include "Assets/ResourceManager.hpp"
 #include <Debug.h>
 
 using namespace VoidCore;
@@ -28,7 +30,6 @@ VoidCore::SceneManagement::Scene *BuildScene()
     return editorScene;
 }
 
-using namespace VoidCore::Platform;
 int main()
 {
     if (!ResourceManager::MountPak("gamedata.vpak"))
@@ -37,9 +38,9 @@ int main()
         return -1;
     }
 
-    WindowDesc desc;
+    VoidCore::Platform::WindowDesc desc;
     desc.graphicsAPI = VoidCore::RHI::GraphicsAPI::None;
-    auto* window = WindowManager::CreateWindow(desc);
+    auto* window = VoidCore::Platform::WindowManager::CreateWindow(desc);
     if (!window)
         return -1;
 

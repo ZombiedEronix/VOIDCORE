@@ -13,7 +13,8 @@
 #include "Graphics/Pipeline/IRenderPipeline.hpp"
 #include "Graphics/Queue/LightCommand.hpp"
 
-#include "Graphics/Uniforms.hpp"
+#include "Graphics/LightsBlock.hpp"
+#include "Graphics/ShaderBlock.hpp"
 
 // #include "UI/UIContext.hpp"
 

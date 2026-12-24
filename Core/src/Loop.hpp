@@ -51,8 +51,12 @@ namespace VoidCore
         }
     };
 
+#define VOID_HOOK_CONCAT_IMPL(x, y) x##y
+#define VOID_HOOK_CONCAT(x, y) VOID_HOOK_CONCAT_IMPL(x, y)
+
 #define VOID_HOOK_STAGE(stage, order, func) \
-    static inline bool _void_hook_##func##_##__LINE__ = []() { \
-            VoidCore::Loop::Register(stage, order, &func); \
-            return true; }()
+    static inline bool VOID_HOOK_CONCAT(_void_hook_, __LINE__) = []() { \
+        VoidCore::Loop::Register(stage, order, &func); \
+        return true; }()
+
 }

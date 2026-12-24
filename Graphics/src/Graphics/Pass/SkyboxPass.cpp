@@ -1,5 +1,5 @@
 #include "SkyboxPass.hpp"
-#include "Assets/ResourceManager.h"
+// #include "Assets/ResourceManager.h"
 #include "GeometryPass.hpp"
 
 namespace VoidCore::Rendering::Deferred
@@ -8,7 +8,7 @@ namespace VoidCore::Rendering::Deferred
 
     SkyboxPass::SkyboxPass()
     {
-        skyboxShader = ResourceManager::GetShader("Assets/shaders/Deferred/Skybox/Procedural");
+        // skyboxShader = ResourceManager::GetShader("Assets/shaders/Deferred/Skybox/Procedural"); //!!
         CreatePipeline();
     }
 

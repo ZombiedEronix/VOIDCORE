@@ -70,27 +70,34 @@ message(STATUS "==============================")
 
 
 
-
-
 if(VOID_WINDOW_BACKEND STREQUAL "SDL3" )
-    add_subdirectory(${CMAKE_SOURCE_DIR}/Platforms/SDL3 ${CMAKE_BINARY_DIR}/Modules/SDL3)
+    add_subdirectory(${CMAKE_SOURCE_DIR}/Modules/Platforms/SDL3 ${CMAKE_BINARY_DIR}/Modules/SDL3)
     target_sources(ENGINE PRIVATE $<TARGET_OBJECTS:VOID_CORE_SDL3>)
     target_link_libraries(ENGINE INTERFACE VOIDCORE::SDL3)
 endif()
 
 
 if(VOID_PHYSICS_ENGINE STREQUAL "Jolt")
-    add_subdirectory(${CMAKE_SOURCE_DIR}/Physics/Jolt ${CMAKE_BINARY_DIR}/Modules/Jolt)
+    add_subdirectory(${CMAKE_SOURCE_DIR}/Modules/Physics/Jolt ${CMAKE_BINARY_DIR}/Modules/Jolt)
     target_sources(ENGINE PRIVATE $<TARGET_OBJECTS:VOID_CORE_JOLT>)
     target_link_libraries(ENGINE INTERFACE VOIDCORE::JOLT)
 endif()
+
+
+if(NOT VOID_HEADLESS AND NOT VOID_GRAPHICS_BACKEND STREQUAL "NONE")
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/Graphics ${CMAKE_CURRENT_BINARY_DIR}/Graphics)
+    target_sources(ENGINE INTERFACE $<TARGET_OBJECTS:VOID_CORE_GRAPHICS>)
+    target_link_libraries(ENGINE INTERFACE VOIDCORE::GRAPHICS)
+endif()
+
 
 #=================MODULES=================#
 add_subdirectory(Core)
 add_subdirectory(Math)
 #=================LINK=================#
 target_link_libraries(ENGINE INTERFACE VOIDCORE)
-target_link_libraries(ENGINE INTERFACE VOIDCORE::MATH)
+
+target_link_libraries(ENGINE INTERFACE VOIDCORE::MATH VOIDCORE::GRAPHICS)
 #=================MODULES=================#
 
 #=================BUILD ASSETS=================#

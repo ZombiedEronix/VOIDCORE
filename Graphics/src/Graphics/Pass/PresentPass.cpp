@@ -1,5 +1,7 @@
 #include "PresentPass.hpp"
 #include "Device/RHI.hpp"
+#include "Assets/Shader.hpp"
+using namespace VoidCore;
 namespace VoidCore::Rendering::Deferred
 {
     using namespace VoidCore::RHI;
@@ -15,7 +17,7 @@ namespace VoidCore::Rendering::Deferred
         presentSampler = GetDevice().CreateSampler(sDesc);
         // OnResize(Window::GetWidth(), Window::GetHeight());
 
-        shader = ResourceManager::GetShader("Assets/shaders/FullScreen/screen");
+        // shader = ResourceManager::GetShader("Assets/shaders/FullScreen/screen"); //!!
         CreateScreenPipeline();
     }
 
@@ -28,7 +30,7 @@ namespace VoidCore::Rendering::Deferred
     {
         if (!shader || !shader->IsValid())
         {
-            Debug::LogError("DeferredRenderPipeline: screenShader is invalid!");
+            // Debug::LogError("DeferredRenderPipeline: screenShader is invalid!"); //!!
             return;
         }
 

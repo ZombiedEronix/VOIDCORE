@@ -7,7 +7,7 @@
 	url = https://github.com/g-truc/glm
 	shallow = true
 [submodule "libs/spirv-reflect"]
-	path = Core/libs/spirv-reflect
+	path = Graphics/libs/spirv-reflect
 	url = https://github.com/KhronosGroup/SPIRV-Reflect
 	shallow = true
 [submodule "libs/pugixml"]
@@ -15,7 +15,7 @@
 	url = https://github.com/zeux/pugixml
 	shallow = true
 [submodule "libs/stb"]
-	path = Core/libs/stb
+	path = Graphics/libs/stb
 	url = https://github.com/nothings/stb
 	shallow = true
 [submodule "libs/Tracy"]
@@ -23,6 +23,6 @@
 	url = https://github.com/wolfpld/tracy
 	shallow = true
 [submodule "libs/SDL3"]
-	path = Platforms/SDL3/libs/SDL3
+	path = Modules/Platforms/SDL3/libs/SDL3
 	url = https://github.com/libsdl-org/SDL.git
 	shallow = true

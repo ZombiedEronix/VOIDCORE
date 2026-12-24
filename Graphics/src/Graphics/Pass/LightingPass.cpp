@@ -1,6 +1,6 @@
 #include "LightingPass.hpp"
 #include "GeometryPass.hpp"
-#include "Assets/ResourceManager.h"
+// #include "Assets/ResourceManager.h"
 namespace VoidCore::Rendering::Deferred
 {
     using namespace VoidCore::RHI;
@@ -14,7 +14,7 @@ namespace VoidCore::Rendering::Deferred
         sDesc.addressV = AddressMode::ClampToEdge;
         gBufferSampler = GetDevice().CreateSampler(sDesc);
 
-        lightingShader = ResourceManager::GetShader("Assets/shaders/Deferred/lighting");
+        // lightingShader = ResourceManager::GetShader("Assets/shaders/Deferred/lighting"); //!!
         
         // OnResize(Window::GetWidth(), Window::GetHeight());
     }
@@ -35,7 +35,7 @@ namespace VoidCore::Rendering::Deferred
     void LightingPass::CreateLightingPipeline()
     {
         GraphicsPipelineDesc desc;
-        desc.vertexShader = ResourceManager::GetShader("Assets/shaders/FullScreen/screen")->GetVS();
+        // desc.vertexShader = ResourceManager::GetShader("Assets/shaders/FullScreen/screen")->GetVS(); //!!
         desc.fragmentShader = lightingShader->GetFS();
 
         desc.vertexAttributes.clear();

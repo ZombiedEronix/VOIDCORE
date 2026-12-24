@@ -1,9 +1,9 @@
 #pragma once
 #include "Graphics/Renderer.hpp"
-#include "Assets/ResourceManager.h"
+// #include "Assets/ResourceManager.h"
 #include "Device/ICommandList.hpp"
 #include "RenderPass.hpp"
-
+class Shader;
 namespace VoidCore::Rendering::Deferred
 {
     class PresentPass : public RenderPass
