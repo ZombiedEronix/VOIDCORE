@@ -3,26 +3,11 @@
 #include "SceneManagement/SceneManager.hpp"
 #include "SceneManagement/Scene.hpp"
 
-#include "Assets/ResourceManager.h"
 #include "GameObject.hpp"
-#include "Graphics/Components/Camera.hpp" // TMP
-// #include "UI/Components/UICanvas.hpp"
-// #include "UI/Components/UIDocument.hpp"
-// #include "Graphics/Components/Lighting/Light.hpp"
-
-// #include "UI/Elements.hpp"
-// #include "Input/Input.hpp"
-
-#include "Viewport/Gizmo.hpp"
-#include "Viewport/GizmoPass.hpp"
-#include "Graphics/Pass/RenderPassEvent.hpp"
-// #include "Scripts/FlyCamera.hpp"
-// #include "Scripts/EditorController.hpp"
-#include "Graphics/Components/MeshRenderer.hpp"
-// #include "Animation/Components/Animator.hpp"
-// #include "Animation/AnimationClip.hpp"
-// #include "Animation/AnimationCurve.hpp"
+#include "Device/RenderDevice.hpp"
+#include "Assets/ResourceManager.hpp"
 #include "Platform/WindowManager.hpp"
+#include <Debug.h>
 
 using namespace VoidCore;
 using namespace VoidCore::SceneManagement;
@@ -37,35 +22,8 @@ VoidCore::SceneManagement::Scene *BuildScene()
     camObj->name = "EditorCamera";
     camObj->transform->SetPosition({0.0f, 3.0f, 6.0f});
     camObj->transform->SetRotation({-25.0f, -90.0f, 0.0f});
-    // camObj->AddComponent<FlyCamera>();
-    camObj->AddComponent<Camera>();
-    // camObj->AddComponent<EditorController>()->cam = camObj; //!!
-
-    Ref<Mesh> mesh = ResourceManager::GetMesh("models/Cube.obj");
-    Ref<Material> mat = ResourceManager::GetMaterial("materials/Lit.vcmt");
-    Ref<GameObject> animatedObj = new GameObject();
-    MeshRenderer *meshr = animatedObj->AddComponent<MeshRenderer>();
-
-    // Ref<GameObject> light = new GameObject();
-    // light->AddComponent<Light>()->gameObject->transform->SetRotation(glm::vec3(-35, 45, 0));
-
-    // AnimationClip *clip = new AnimationClip();
-    // clip->duration = 2.0f;
-    // clip->isLooping = true;
-
-    // clip->AddCurve<glm::vec3>("Pos", {{0.0f, {0.0f, 0.0f, 0.0f}, EaseType::EaseInOut},
-    //                                   {1.0f, {0.0f, 2.0f, 0.0f}, EaseType::EaseInOut},
-    //                                   {2.0f, {0.0f, 0.0f, 0.0f}, EaseType::Linear}});
-    // animator->Bind<glm::vec3>("Pos", [obj = animatedObj.Get()](const glm::vec3 &p)
-    //                           { obj->transform->SetPosition(p); });
-    // animator->Play(clip);
-
-    meshr->material = mat;
-    meshr->SetMesh(mesh);
 
     editorScene->AddGameObject(camObj);
-    editorScene->AddGameObject(animatedObj);
-    // editorScene->AddGameObject(light);
 
     return editorScene;
 }

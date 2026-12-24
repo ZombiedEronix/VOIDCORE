@@ -33,15 +33,6 @@ namespace VoidCore::SceneManagement
 		}
 	}
 
-	void SceneManager::Render(Renderer &renderer)
-	{
-		// ZoneScopedN("SceneManager Render Scene");
-		if (currentScene != nullptr)
-		{
-			currentScene->Render(renderer);
-		}
-	}
-
 	void SceneManager::UnloadScene()
 	{
 		// ZoneScopedN("Unload Scene:" <- currentScene->name);

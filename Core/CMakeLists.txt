@@ -1,3 +1,8 @@
+if(NOT VOID_HEADLESS AND NOT VOID_GRAPHICS_BACKEND STREQUAL "None")
+    add_subdirectory(Graphics)
+    target_link_libraries(VOIDCORE PRIVATE VOIDCORE::GRAPHICS)
+endif()
+
 #=================VOIDCORE=================#
 file(GLOB_RECURSE VOIDCORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
@@ -33,10 +38,6 @@ target_compile_definitions(VOIDCORE PRIVATE STB_IMAGE_IMPLEMENTATION)
 target_link_libraries(VOIDCORE PUBLIC VPAK)
 target_link_libraries(VOIDCORE PUBLIC VCMT)
 target_link_libraries(VOIDCORE PUBLIC VCSP)
-
-#!!
-target_link_libraries(VOIDCORE PUBLIC VOIDCORE::GRAPHICS)
-
 
 #=================VULKAN=================
 if(WIN32)

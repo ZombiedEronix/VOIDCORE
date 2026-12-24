@@ -19,7 +19,7 @@
 	url = https://github.com/nothings/stb
 	shallow = true
 [submodule "libs/Tracy"]
-	path = libs/Tracy
+	path = third_party/Tracy
 	url = https://github.com/wolfpld/tracy
 	shallow = true
 [submodule "libs/SDL3"]

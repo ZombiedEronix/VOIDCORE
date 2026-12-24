@@ -38,7 +38,11 @@ namespace VoidCore::Platform {
         }
 
         static IWindow* GetMainWindow() { return s_mainWindow; }
-
+        
+        static std::vector<std::unique_ptr<IWindow>>& GetAllWindows()
+        {
+            return s_windows;
+        }
     private:
         static inline std::vector<std::unique_ptr<IWindow>> s_windows;
         static inline IWindow* s_mainWindow = nullptr;

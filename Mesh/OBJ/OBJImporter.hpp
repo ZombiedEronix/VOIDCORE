@@ -4,7 +4,7 @@
 #include <sstream>
 #include <vector>
 
-#include "Graphics/Vertex.hpp"
+#include "Vertex.hpp"
 #include "Assets/AssetRegistry.hpp"
 
 class OBJImporter

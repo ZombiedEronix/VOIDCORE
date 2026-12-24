@@ -1,15 +1,14 @@
 #include "Engine.h"
-// #include "Graphics/Renderer.hpp"
-// #include "Assets/ResourceManager.h"
-// #include <tracy/Tracy.hpp>
 #include "GarbageCollector/GC.hpp"
-// #include "Graphics/Renderer.hpp"
-
 #include <memory>
 #include <iostream>
 #include "SceneManagement/SceneManager.hpp"
 #include "EngineTime.h"
 #include "Debug.h"
+
+#include "Loop.hpp"
+
+#include "Platform/WindowManager.hpp"
 
 namespace VoidCore::Core
 {
@@ -20,6 +19,9 @@ namespace VoidCore::Core
         PrintLogo();
         Debug::Log("Initializing VoidCore (C++20)");
         isRunning = true;
+
+        Loop::Execute(Stage::Initialization);
+
         while (isRunning)
         {
             Update();
@@ -32,43 +34,15 @@ namespace VoidCore::Core
         // Resetting all input values
         // Input::NewFrame();
         Time::Update();
-
-        
-        // if (Window::IsCreated())
-        // {
-        //     // Updating and receiving input
-        //     Window::Update();
-
-        //     // If an attempt is made to close the window, then shut down.
-        //     if (Window::ShouldClose())
-        //     {
-        //         Window::Close();
-        //         ShutDown();
-        //         return;
-        //     }
-        // }
-
+        Loop::Execute(Stage::BeginFrame);
+        Loop::Execute(Stage::FixedUpdate);
+        Loop::Execute(Stage::Update);
         SceneManager::Update();
+        Loop::Execute(Stage::EndFrame);
+        
 
-        // if (Window::IsShowed() && Window::IsCreated())
-        // {
-        //     // Begin Frame
-        //     auto *device = Window::GetRenderDevice();
-        //     Renderer *renderer = Window::GetRenderer();
 
-        //     renderer->BeginFrame(device->BeginFrame());
-
-        //     // Collecting data for rendering
-        //     SceneManager::Render(*renderer);
-        //     renderer->Flush();
-
-        //     //End
-        //     device->EndFrame();
-        // }
-
-        // Garbage cleaning
         GC::Collect();
-        // FrameMark;
     }
 
     void Engine::PrintLogo()
@@ -93,6 +67,7 @@ namespace VoidCore::Core
         Debug::Log("Engine is shutting down.");
         isRunning = false;
         SceneManager::UnloadScene();
+        Loop::Execute(Stage::Shutdown);
         // ResourceManager::Clear();
         Debug::Log("GoodBye!");
     }

@@ -7,7 +7,6 @@
 #include "GameObject.hpp"
 #include "Components/Base/Component.hpp"
 #include "Components/System/Transform.hpp"
-
 #include "Components/Base/Behaviour.hpp"
 
 namespace VoidCore
@@ -32,6 +31,7 @@ namespace VoidCore
 		glm::mat4 GetViewMatrix() const;
 		glm::mat4 GetProjectionMatrix() const;
 		glm::mat4 GetOrthoProjection() const;
+		Ref<>
 		bool IsPointInFrustum(const glm::vec3 &point, float radius = 0.0f);
 	};
 }

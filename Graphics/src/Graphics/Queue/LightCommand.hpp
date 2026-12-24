@@ -1,10 +1,9 @@
 #pragma once
-#include <glm/gtc/quaternion.hpp>
-#include <glm/vec4.hpp>
+#include "Vector4.hpp"
 
 struct LightCommand
 {
-    glm::vec4 Position = glm::vec4(0,0,0,1);
-    glm::vec4 Color = glm::vec4(1);
-    glm::vec4 Rotation;
+    VoidCore::Vector4 Position = VoidCore::Vector4(0,0,0,1);
+    VoidCore::Vector4 Color = VoidCore::Vector4(1);
+    VoidCore::Vector4 Rotation;
 };

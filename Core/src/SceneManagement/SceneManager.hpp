@@ -32,10 +32,6 @@ namespace VoidCore::SceneManagement
 		/// @brief Updates the active scene.
 		static void Update();
 
-		/// @brief Renders the active scene.
-		/// @param renderer Reference to the active renderer.
-		static void Render(Rendering::Renderer &renderer);
-
 		friend class VoidCore::Core::Engine;
 	};
 }

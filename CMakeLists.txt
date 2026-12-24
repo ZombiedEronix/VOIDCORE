@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 include(CMakeDependentOption)
 project(VOIDCORE_ENGINE LANGUAGES C CXX)
 
-add_library(ENGINE OBJECT)
+add_library(ENGINE INTERFACE)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -70,28 +70,27 @@ message(STATUS "==============================")
 
 
 
-if(VOID_WINDOW_BACKEND STREQUAL "SDL3")
+
+
+if(VOID_WINDOW_BACKEND STREQUAL "SDL3" )
     add_subdirectory(${CMAKE_SOURCE_DIR}/Platforms/SDL3 ${CMAKE_BINARY_DIR}/Modules/SDL3)
     target_sources(ENGINE PRIVATE $<TARGET_OBJECTS:VOID_CORE_SDL3>)
-    target_link_libraries(ENGINE PRIVATE VOIDCORE::SDL3)
+    target_link_libraries(ENGINE INTERFACE VOIDCORE::SDL3)
 endif()
 
 
 if(VOID_PHYSICS_ENGINE STREQUAL "Jolt")
     add_subdirectory(${CMAKE_SOURCE_DIR}/Physics/Jolt ${CMAKE_BINARY_DIR}/Modules/Jolt)
     target_sources(ENGINE PRIVATE $<TARGET_OBJECTS:VOID_CORE_JOLT>)
-    target_link_libraries(ENGINE PRIVATE VOIDCORE::JOLT)
+    target_link_libraries(ENGINE INTERFACE VOIDCORE::JOLT)
 endif()
-
-
 
 #=================MODULES=================#
 add_subdirectory(Core)
-add_subdirectory(Graphics)
 add_subdirectory(Math)
 #=================LINK=================#
-target_link_libraries(ENGINE PUBLIC VOIDCORE)
-target_link_libraries(ENGINE PUBLIC VOIDCORE::MATH)
+target_link_libraries(ENGINE INTERFACE VOIDCORE)
+target_link_libraries(ENGINE INTERFACE VOIDCORE::MATH)
 #=================MODULES=================#
 
 #=================BUILD ASSETS=================#

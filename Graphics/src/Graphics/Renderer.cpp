@@ -10,8 +10,7 @@
 
 #include "Graphics/Queue/GeometryRenderQueue.hpp"
 #include "Graphics/Pipeline/DefferedRenderPipeline.hpp"
-
-// #include "Graphics/Pass/UIPass.hpp"
+#include "Matrix4x4.hpp"
 
 /// TEMPORARY SOLUTION
 #include "Assets/ResourceManager.h"
@@ -104,12 +103,15 @@ namespace VoidCore::Rendering
             block.U_Projection = glm::mat4(1);
         }
 
-        // block.U_OrthoProjection = glm::ortho(0.0f, Window::GetWidth(), Window::GetHeight(), 0.0f, -1.0f, 1.0f);
+        int width = windowPtr->GetWidth();
+        int height = windowPtr->GetHeight();
+
+        block.U_OrthoProjection = VoidCore::Matrix4x4::Ortho(0.0f, width, height, 0.0f, -1.0f, 1.0f);
 
         block.U_Time = Time::GetTime();
         block.U_DeltaTime = Time::GetDeltaTime();
-        // block.U_ScreenWidth = Window::GetWidth();
-        // block.U_ScreenHeight = Window::GetHeight();
+        block.U_ScreenWidth = width;
+        block.U_ScreenHeight = height;
         cmd->UpdateBuffer(cameraBuffer.get(), &block, sizeof(ShaderBlock));
     }
 
