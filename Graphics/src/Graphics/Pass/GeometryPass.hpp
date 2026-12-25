@@ -1,7 +1,7 @@
 #pragma once
 
 #include "RenderPass.hpp"
-
+#include "Graphics/CameraData.hpp"
 namespace VoidCore::RHI
 {
     class ICommandList;
@@ -25,6 +25,6 @@ namespace VoidCore::Rendering::Deferred
         GeometryPass();
         
         void OnResize(int width, int height) override;
-        void Execute(RHI::ICommandList *cmd, Rendering::Renderer *renderer) override;
+        void Execute(RHI::ICommandList *cmd, Rendering::Renderer *renderer, CameraData& cameraData) override;
     };
 }

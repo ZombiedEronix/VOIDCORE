@@ -54,7 +54,7 @@ private:
     static inline std::unordered_map<std::type_index, std::unordered_map<std::string, LoaderFn>> loaders;
 };
 
-#define REGISTER_ASSET_LOADER(AssetType, Extension, LoaderFunc) \
+#define REGISTER_ASSET(AssetType, Extension, LoaderFunc) \
     static inline bool ASSET_CONCAT(_reg_asset_, __LINE__) = []() { \
         AssetRegistry::Register<AssetType>(Extension, LoaderFunc); \
         return true; }()

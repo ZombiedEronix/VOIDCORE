@@ -40,7 +40,7 @@ namespace VoidCore::Rendering::Deferred
         // OnResize(Window::GetWidth(), Window::GetHeight());
     }
 
-    void GeometryPass::Execute(ICommandList *cmd, Renderer *renderer)
+    void GeometryPass::Execute(ICommandList *cmd, Renderer *renderer, CameraData& cameraData)
     {
 
         RenderPassDesc geomPass;
@@ -69,8 +69,8 @@ namespace VoidCore::Rendering::Deferred
 
         cmd->BeginRenderPass(geomPass);
 
-        cmd->SetUniformBuffer(0, renderer->GetCameraBuffer());
-        cmd->SetVertexBuffer(1, renderer->GetInstanceBuffer());
+        // cmd->SetUniformBuffer(0, renderer->GetCameraBuffer());
+        // cmd->SetVertexBuffer(1, renderer->GetInstanceBuffer());
 
         GeometryRenderQueue *queue = renderer->GetOpaqueQueue();
 
@@ -79,8 +79,8 @@ namespace VoidCore::Rendering::Deferred
 
         cmd->EndRenderPass();
 
-        renderer->SetRenderTargetTexture("GBuffer_Albedo", gAlbedoTexture.get());
-        renderer->SetRenderTargetTexture("GBuffer_Normal", gNormalTexture.get());
-        renderer->SetRenderTargetTexture("GBuffer_Depth", gDepthTexture.get());
+        // renderer->SetRenderTargetTexture("GBuffer_Albedo", gAlbedoTexture.get());
+        // renderer->SetRenderTargetTexture("GBuffer_Normal", gNormalTexture.get());
+        // renderer->SetRenderTargetTexture("GBuffer_Depth", gDepthTexture.get());
     }
 };

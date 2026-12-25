@@ -1,0 +1,20 @@
+#pragma once
+
+#include "Device/ICommandList.hpp"
+#include "Device/IBuffer.hpp"
+#include "Graphics/Queue/GeometryRenderQueue.hpp"
+
+namespace VoidCore::Rendering
+{
+    struct RenderContext
+    {
+        RHI::ICommandList *cmd = nullptr;
+        CameraData *cameraData = nullptr;
+
+        RHI::VRef<RHI::IBuffer> cameraBuffer = nullptr;
+        RHI::VRef<RHI::IBuffer> instanceBuffer = nullptr;
+        RHI::VRef<RHI::IBuffer> lightBuffer = nullptr;
+
+        GeometryRenderQueue *opaqueQueue = nullptr;
+    };
+}

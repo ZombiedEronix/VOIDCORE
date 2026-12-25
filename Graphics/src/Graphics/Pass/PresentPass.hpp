@@ -3,6 +3,7 @@
 // #include "Assets/ResourceManager.h"
 #include "Device/ICommandList.hpp"
 #include "RenderPass.hpp"
+#include "Graphics/CameraData.hpp"
 class Shader;
 namespace VoidCore::Rendering::Deferred
 {
@@ -17,6 +18,6 @@ namespace VoidCore::Rendering::Deferred
     public:
         PresentPass();
         void OnResize(int width, int height) override;
-        void Execute(VoidCore::RHI::ICommandList *cmd, Renderer *renderer) override;
+        void Execute(VoidCore::RHI::ICommandList *cmd, Renderer *renderer, CameraData& cameraData) override;
     };
 }

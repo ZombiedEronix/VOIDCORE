@@ -5,6 +5,7 @@
 #include "Graphics/Renderer.hpp"
 #include "Graphics/Queue/LightCommand.hpp"
 #include "RenderPass.hpp"
+#include "Graphics/CameraData.hpp"
 namespace VoidCore::Rendering::Deferred
 {
     class LightingPass : public RenderPass
@@ -20,6 +21,6 @@ namespace VoidCore::Rendering::Deferred
         public:
         LightingPass();
         void OnResize(int width, int height) override;
-        void Execute(VoidCore::RHI::ICommandList *cmd, Renderer *renderer);
+        void Execute(VoidCore::RHI::ICommandList *cmd, Renderer *renderer, CameraData& cameraData);
     };
 }

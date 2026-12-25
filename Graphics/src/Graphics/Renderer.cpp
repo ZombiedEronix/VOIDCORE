@@ -1,19 +1,11 @@
 #include "Renderer.hpp"
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-
 #include "Graphics/Mesh.hpp"
-
 #include "Graphics/Material.hpp"
-#include "Graphics/Components/Camera.hpp" // TMP
+#include "Graphics/Components/Camera.hpp"
 #include "EngineTime.h"
-
 #include "Graphics/Queue/GeometryRenderQueue.hpp"
+#include "Graphics/Pipeline/IRenderPipeline.hpp"
 #include "Graphics/Pipeline/DefferedRenderPipeline.hpp"
-#include "Matrix4x4.hpp"
-
-/// TEMPORARY SOLUTION
-#include "Platform/IWindow.hpp"
 
 using namespace VoidCore::RHI;
 using namespace VoidCore::Rendering::Deferred;
@@ -21,158 +13,142 @@ using namespace VoidCore;
 
 namespace VoidCore::Rendering
 {
-    Renderer::Renderer(VoidCore::Platform::IWindow *window)
+    Renderer::Renderer()
     {
-        windowPtr = window;
-        block = ShaderBlock();
+        renderContext = RenderContext();
+        renderContext.opaqueQueue = new GeometryRenderQueue();
+        renderPipeline = new DeferredRenderPipeline();
+        lightBlock = new LightsBlock();
 
         BufferDesc cb;
         cb.size = sizeof(ShaderBlock);
         cb.usage = BufferUsage::Uniform;
         cb.memory = MemoryType::Dynamic;
         cb.debugName = "FrameUBO";
-        cameraBuffer = GetDevice().CreateBuffer(cb);
+        renderContext.cameraBuffer = GetDevice().CreateBuffer(cb);
 
-        renderPipeline = new DeferredRenderPipeline();
-
-        ///=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
         BufferDesc lightB;
         lightB.size = sizeof(LightsBlock);
         lightB.usage = BufferUsage::Uniform;
         lightB.memory = MemoryType::Dynamic;
         lightB.debugName = "GlobalLightUBO";
-        lightBuffer = GetDevice().CreateBuffer(lightB);
-        ///=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+        renderContext.lightBuffer = GetDevice().CreateBuffer(lightB);
 
         CreateInstanceBuffer(currentBufferCapacity);
-        opaqueQueue = new GeometryRenderQueue();
-        lightBlock = new LightsBlock();
+    }
+
+    Renderer::~Renderer()
+    {
+        delete renderPipeline;
+        delete lightBlock;
+        delete renderContext.opaqueQueue;
     }
 
     void Renderer::CreateInstanceBuffer(size_t capacity)
     {
         BufferDesc ib;
-        ib.size = capacity * sizeof(glm::mat4);
+        ib.size = capacity * sizeof(Matrix4x4);
         ib.usage = BufferUsage::Vertex;
         ib.memory = MemoryType::Dynamic;
         ib.debugName = "InstanceBuffer";
-        instanceBuffer = GetDevice().CreateBuffer(ib);
+        renderContext.instanceBuffer = GetDevice().CreateBuffer(ib);
         currentBufferCapacity = capacity;
     }
 
-    Renderer::~Renderer()
+    void Renderer::BeginFrame(ICommandList* commandList)
     {
-        delete opaqueQueue;
-        delete lightBlock;
-        delete renderPipeline;
+        renderContext.cmd = commandList;
     }
 
-    void Renderer::SetCamera(Camera *camera)
+    void Renderer::Submit(const Mesh* mesh, const Material* mat, const Matrix4x4& model)
     {
-        currentCamera = camera;
-    }
-
-    void Renderer::BeginFrame(ICommandList *commandList)
-    {
-        cmd = commandList;
-    }
-
-    void Renderer::Submit(const Mesh *mesh, const Material *mat, const glm::mat4 &model)
-    {
-        // opaque,transparent,masked???
-        opaqueQueue->AddCommand({RenderMode::Opaque, mesh, mat, model});
+        renderContext.opaqueQueue->AddCommand({RenderMode::Opaque, mesh, mat, model});
     }
 
     void Renderer::UploadFrameData()
     {
-        if (currentCamera)
+        CameraData* camData = renderContext.cameraData;
+        Camera* cam = camData ? camData->camera : nullptr;
+
+        if (cam)
         {
-            block.U_Projection = currentCamera->GetProjectionMatrix();
-            block.U_View = currentCamera->GetViewMatrix();
-            block.U_InvProj = glm::inverse(currentCamera->GetProjectionMatrix());
-            block.U_InvView = glm::inverse(currentCamera->GetViewMatrix());
-            block.U_OrthoProjection = glm::mat4(currentCamera->GetOrthoProjection());
+            block.U_Projection = cam->GetProjectionMatrix();
+            block.U_View = cam->GetViewMatrix();
+            block.U_InvProj = cam->GetProjectionMatrix().Inversed();
+            block.U_InvView = cam->GetViewMatrix().Inversed();
+            block.U_OrthoProjection = cam->GetOrthoProjection();
         }
         else
         {
-            block.U_InvProj = glm::mat4(1);
-            block.U_InvView = glm::mat4(1);
-            block.U_OrthoProjection = glm::mat4(1);
-            block.U_View = glm::mat4(1);
-            block.U_Projection = glm::mat4(1);
+            float w = camData ? static_cast<float>(camData->width) : 1280.0f;
+            float h = camData ? static_cast<float>(camData->height) : 720.0f;
+            block.U_InvProj = Matrix4x4::Identity();
+            block.U_InvView = Matrix4x4::Identity();
+            block.U_View = Matrix4x4::Identity();
+            block.U_Projection = Matrix4x4::Identity();
+            block.U_OrthoProjection = Matrix4x4::Ortho(0.0f, w, h, 0.0f, -1.0f, 1.0f);
         }
-
-        int width = windowPtr->GetWidth();
-        int height = windowPtr->GetHeight();
-
-        block.U_OrthoProjection = VoidCore::Matrix4x4::Ortho(0.0f, width, height, 0.0f, -1.0f, 1.0f);
 
         block.U_Time = Time::GetTime();
         block.U_DeltaTime = Time::GetDeltaTime();
-        block.U_ScreenWidth = width;
-        block.U_ScreenHeight = height;
-        cmd->UpdateBuffer(cameraBuffer.get(), &block, sizeof(ShaderBlock));
+        block.U_ScreenWidth = camData ? static_cast<float>(camData->width) : 1280.0f;
+        block.U_ScreenHeight = camData ? static_cast<float>(camData->height) : 720.0f;
+
+        renderContext.cmd->UpdateBuffer(renderContext.cameraBuffer.get(), &block, sizeof(ShaderBlock));
     }
 
-    void Renderer::UploadInstances(const GeometryRenderQueue &queue)
+    void Renderer::UploadInstances(const GeometryRenderQueue& queue)
     {
         instanceMatrices.clear();
         instanceMatrices.reserve(queue.GetCount());
-        for (const GeometryRenderCommand &c : queue.GetData())
+        for (const GeometryRenderCommand& c : queue.GetData())
             instanceMatrices.push_back(c.modelMatrix);
 
         if (instanceMatrices.size() > currentBufferCapacity)
             CreateInstanceBuffer(instanceMatrices.size() * 2);
 
         if (!instanceMatrices.empty())
-            cmd->UpdateBuffer(instanceBuffer.get(), instanceMatrices.data(), instanceMatrices.size() * sizeof(glm::mat4));
-    }
-
-    GeometryRenderQueue *Renderer::GetOpaqueQueue()
-    {
-        return opaqueQueue;
+            renderContext.cmd->UpdateBuffer(renderContext.instanceBuffer.get(), instanceMatrices.data(), instanceMatrices.size() * sizeof(Matrix4x4));
     }
 
     void Renderer::UploadLightData()
     {
-        cmd->UpdateBuffer(lightBuffer.get(), lightBlock, sizeof(LightsBlock));
+        renderContext.cmd->UpdateBuffer(renderContext.lightBuffer.get(), lightBlock, sizeof(LightsBlock));
     }
 
-    void Renderer::SubmitLight(LightCommand &info)
+    void Renderer::SubmitLight(LightCommand& info)
     {
         lightBlock->AddLight(info);
     }
 
-    void Renderer::Flush()
+    void Renderer::RenderCamera(CameraData& camData)
     {
-        // ZoneScoped;
-
-        /// TEMPORARY SOLUTION
-
-        if (!cmd)
+        if (!renderContext.cmd)
             return;
 
-        Material::UpdateAll(cmd);
+        renderContext.cameraData = &camData;
+        Material::UpdateAll(renderContext.cmd);
 
         UploadFrameData();
-        UploadInstances(*opaqueQueue);
+        UploadInstances(*renderContext.opaqueQueue);
         UploadLightData();
 
         if (renderPipeline)
         {
-            renderPipeline->Execute(this);
+            renderPipeline->Execute(renderContext);
         }
-        opaqueQueue->Clear();
-        lightBlock->Clear();
-        // uiContext.Clear();
-        ClearRenderTargets();
-        cmd = nullptr;
     }
 
-    void Renderer::DrawBatch(const std::vector<GeometryRenderCommand> &queue)
+    void Renderer::EndFrame()
     {
-        // ZoneScoped;
+        renderContext.opaqueQueue->Clear();
+        lightBlock->Clear();
+        renderContext.cameraData = nullptr;
+        renderContext.cmd = nullptr;
+    }
 
+    void Renderer::DrawBatch(const std::vector<GeometryRenderCommand>& queue)
+    {
         for (size_t i = 0; i < queue.size();)
         {
             const size_t start = i;
@@ -180,15 +156,14 @@ namespace VoidCore::Rendering
                 i++;
 
             const uint32_t count = static_cast<uint32_t>(i - start);
-            const Mesh *mesh = queue[start].mesh;
+            const Mesh* mesh = queue[start].mesh;
 
-            if (!queue[start].material->Apply(cmd))
+            if (!queue[start].material->Apply(renderContext.cmd))
                 continue;
 
-            cmd->SetVertexBuffer(0, mesh->vertexBuffer.get());
-            cmd->SetIndexBuffer(mesh->indexBuffer.get(), IndexType::UInt32);
-
-            cmd->DrawIndexed(static_cast<uint32_t>(mesh->GetIndexCount()), count, 0, 0, static_cast<uint32_t>(start));
+            renderContext.cmd->SetVertexBuffer(0, mesh->vertexBuffer.get());
+            renderContext.cmd->SetIndexBuffer(mesh->indexBuffer.get(), IndexType::UInt32);
+            renderContext.cmd->DrawIndexed(static_cast<uint32_t>(mesh->GetIndexCount()), count, 0, 0, static_cast<uint32_t>(start));
         }
     }
 }

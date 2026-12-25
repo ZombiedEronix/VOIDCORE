@@ -3,7 +3,7 @@
 #include "PostProcessEffect.hpp"
 #include "Device/ITexture.hpp"
 #include "Device/ICommandList.hpp"
-
+#include "Graphics/CameraData.hpp"
 #include <vector>
 #include <memory>
 
@@ -29,6 +29,6 @@ namespace VoidCore::Rendering::Deferred
 
         void AddEffect(std::unique_ptr<PostProcessEffect> effect);
         void OnResize(int width, int height) override;
-        void Execute(VoidCore::RHI::ICommandList *cmd, Renderer *renderer) override;
+        void Execute(VoidCore::RHI::ICommandList *cmd, Renderer *renderer, CameraData& cameraData) override;
     };
 }

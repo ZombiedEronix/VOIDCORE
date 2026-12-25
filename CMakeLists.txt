@@ -70,9 +70,9 @@ message(STATUS "==============================")
 
 
 
-if(VOID_WINDOW_BACKEND STREQUAL "SDL3" )
+if(VOID_WINDOW_BACKEND STREQUAL "SDL3")
     add_subdirectory(${CMAKE_SOURCE_DIR}/Modules/Platforms/SDL3 ${CMAKE_BINARY_DIR}/Modules/SDL3)
-    target_sources(ENGINE PRIVATE $<TARGET_OBJECTS:VOID_CORE_SDL3>)
+    target_sources(ENGINE INTERFACE $<TARGET_OBJECTS:VOID_CORE_SDL3>)
     target_link_libraries(ENGINE INTERFACE VOIDCORE::SDL3)
 endif()
 

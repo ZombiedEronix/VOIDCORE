@@ -52,7 +52,7 @@ namespace VoidCore::Rendering::Deferred
         lightingPipeline = GetDevice().CreatePipeline(desc);
     }
 
-    void LightingPass::Execute(ICommandList *cmd, Renderer *renderer)
+    void LightingPass::Execute(ICommandList *cmd, Renderer *renderer, CameraData& cameraData)
     {
         RenderPassDesc passDesc;
         passDesc.debugName = "Deferred Lighting Pass";
@@ -65,24 +65,24 @@ namespace VoidCore::Rendering::Deferred
         passDesc.colors[0].clearColor[3] = 1.0f;
         passDesc.hasDepth = false;
 
-        cmd->SetUniformBuffer(1, renderer->GetLightBuffer());
+        // cmd->SetUniformBuffer(1, renderer->GetLightBuffer());
 
         cmd->BeginRenderPass(passDesc);
 
-        if (lightingPipeline)
-        {
-            cmd->SetPipeline(lightingPipeline.get());
+        // if (lightingPipeline)
+        // {
+        //     cmd->SetPipeline(lightingPipeline.get());
 
-            cmd->SetUniformBuffer(0, renderer->GetCameraBuffer());
+        //     cmd->SetUniformBuffer(0, renderer->GetCameraBuffer());
 
-            cmd->SetTexture(0, renderer->GetRenderTargetTexture("GBuffer_Albedo"), gBufferSampler.get());
-            cmd->SetTexture(1, renderer->GetRenderTargetTexture("GBuffer_Normal"), gBufferSampler.get());
-            cmd->SetTexture(2, renderer->GetRenderTargetTexture("GBuffer_Depth"), gBufferSampler.get());
+        //     cmd->SetTexture(0, renderer->GetRenderTargetTexture("GBuffer_Albedo"), gBufferSampler.get());
+        //     cmd->SetTexture(1, renderer->GetRenderTargetTexture("GBuffer_Normal"), gBufferSampler.get());
+        //     cmd->SetTexture(2, renderer->GetRenderTargetTexture("GBuffer_Depth"), gBufferSampler.get());
 
-            cmd->Draw(3, 1, 0, 0);
-        }
-        cmd->EndRenderPass();
+        //     cmd->Draw(3, 1, 0, 0);
+        // }
+        // cmd->EndRenderPass();
 
-        renderer->SetRenderTargetTexture("GBuffer_Lit", litTexture.get());
+        // renderer->SetRenderTargetTexture("GBuffer_Lit", litTexture.get());
     }
 }

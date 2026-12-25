@@ -1,6 +1,7 @@
 #pragma once
 #include "Device/ICommandList.hpp"
 #include "RenderPassEvent.hpp"
+#include "Graphics/CameraData.hpp"
 
 namespace VoidCore::Rendering
 {
@@ -15,6 +16,6 @@ namespace VoidCore::Rendering
         RenderPassEvent executionEvent = RenderPassEvent::AfterGeometry;
         virtual ~RenderPass() = default;
         virtual void OnResize(int width, int height) = 0;
-        virtual void Execute(RHI::ICommandList *cmd, Renderer *renderer) = 0;
+        virtual void Execute(RHI::ICommandList *cmd, Renderer *renderer, CameraData& cameraData) = 0;
     };
 }

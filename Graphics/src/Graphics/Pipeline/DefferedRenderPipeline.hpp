@@ -4,7 +4,6 @@
 #include <memory>
 #include <map>
 
-
 namespace VoidCore::Rendering::Deferred
 {
     class DeferredRenderPipeline : public IRenderPipeline
@@ -17,6 +16,6 @@ namespace VoidCore::Rendering::Deferred
         DeferredRenderPipeline();
         void OnResize(int width, int height);
         void AddPass(std::unique_ptr<RenderPass> pass, RenderPassEvent renderEvent) override;
-        void Execute(Renderer *renderer) override;
+        void Execute(RenderContext &context) override;
     };
 }

@@ -3,6 +3,7 @@
 #include "Assets/Shader.hpp"
 #include "Graphics/Renderer.hpp"
 #include "RenderPass.hpp"
+#include "Graphics/CameraData.hpp"
 
 namespace VoidCore::Rendering::Deferred
 {
@@ -17,6 +18,6 @@ namespace VoidCore::Rendering::Deferred
     public:
         SkyboxPass();
         void OnResize(int width, int height) override;
-        void Execute(VoidCore::RHI::ICommandList *cmd, Renderer *renderer) override;
+        void Execute(VoidCore::RHI::ICommandList *cmd, Renderer *renderer, CameraData& cameraData) override;
     };
 }

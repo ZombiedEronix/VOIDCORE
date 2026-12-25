@@ -37,36 +37,6 @@ const Ref<VoidCore::Assets::File> ResourceManager::GetFile(const std::string &pa
 	return asset;
 }
 
-template <typename T>
-Ref<T> ResourceManager::Load(const std::string &path)
-{
-	static_assert(std::is_base_of_v<Object, T>, "T must derive from Object");
-
-	auto it = cache.find(path);
-	if (it != cache.end())
-	{
-		return static_cast<T *>(it->second.Get());
-	}
-
-	auto fileAsset = GetFile(path, false);
-	if (!fileAsset || fileAsset->IsEmpty())
-	{
-		Debug::LogError("ResourceManager: File not found -> " + path);
-		return nullptr;
-	}
-
-	Ref<T> asset = AssetRegistry::Load<T>(*fileAsset);
-	if (asset)
-	{
-		cache[path] = asset.Get();
-	}
-	else
-	{
-		Debug::LogError("ResourceManager: No loader registered for -> " + path);
-	}
-
-	return asset;
-}
 
 void ResourceManager::Clear()
 {

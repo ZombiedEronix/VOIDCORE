@@ -16,12 +16,12 @@ namespace VoidCore::Rendering::Deferred
 
     DeferredRenderPipeline::DeferredRenderPipeline()
     {
-        AddPass(std::make_unique<GeometryPass>(), RenderPassEvent::BeforeGeometry);
-        AddPass(std::make_unique<LightingPass>(), RenderPassEvent::AfterGeometry);
-        AddPass(std::make_unique<SkyboxPass>(), RenderPassEvent::BeforeUI);
-        AddPass(std::make_unique<PostProcessPass>(), RenderPassEvent::BeforeUI);
+        // AddPass(std::make_unique<GeometryPass>(), RenderPassEvent::BeforeGeometry);
+        // AddPass(std::make_unique<LightingPass>(), RenderPassEvent::AfterGeometry);
+        // AddPass(std::make_unique<SkyboxPass>(), RenderPassEvent::BeforeUI);
+        // AddPass(std::make_unique<PostProcessPass>(), RenderPassEvent::BeforeUI);
         // AddPass(std::make_unique<UIPass>(), RenderPassEvent::BeforeUI);
-        AddPass(std::make_unique<PresentPass>(), RenderPassEvent::AfterUI);
+        // AddPass(std::make_unique<PresentPass>(), RenderPassEvent::AfterUI);
 
         // Window::OnResize.Add([this](int width, int height) { OnResize(width, height); });
     }
@@ -30,7 +30,7 @@ namespace VoidCore::Rendering::Deferred
     {
         if (width <= 0 || height <= 0)
             return;
-            
+
         for (auto &[renderEvent, pass] : m_RenderPasses)
         {
             if (pass)
@@ -45,9 +45,9 @@ namespace VoidCore::Rendering::Deferred
         m_RenderPasses.insert({renderEvent, std::move(pass)});
     }
 
-    void DeferredRenderPipeline::Execute(Renderer *renderer)
+    void DeferredRenderPipeline::Execute(RenderContext &context)
     {
-        auto cmd = renderer->GetCommandList();
+        auto cmd = context.cmd;
         if (!cmd)
             return;
 
@@ -55,7 +55,7 @@ namespace VoidCore::Rendering::Deferred
         {
             if (pass)
             {
-                pass->Execute(cmd, renderer);
+                // pass->Execute(cmd, renderer); //!!
             }
         }
     }

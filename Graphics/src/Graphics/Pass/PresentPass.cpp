@@ -17,7 +17,7 @@ namespace VoidCore::Rendering::Deferred
         presentSampler = GetDevice().CreateSampler(sDesc);
         // OnResize(Window::GetWidth(), Window::GetHeight());
 
-        // shader = ResourceManager::GetShader("Assets/shaders/FullScreen/screen"); //!!
+        // shader = ResourceManager::Load<Shader>("Assets/shaders/FullScreen/screen"); //!!
         CreateScreenPipeline();
     }
 
@@ -54,7 +54,7 @@ namespace VoidCore::Rendering::Deferred
         screenPipeline = GetDevice().CreatePipeline(desc);
     }
 
-    void PresentPass::Execute(ICommandList *cmd, Renderer *renderer)
+    void PresentPass::Execute(ICommandList *cmd, Renderer *renderer, CameraData& cameraData)
     {
 
         RenderPassDesc presentPass;
@@ -74,8 +74,8 @@ namespace VoidCore::Rendering::Deferred
         if (screenPipeline)
         {
             cmd->SetPipeline(screenPipeline.get());
-            cmd->SetTexture(0, renderer->GetRenderTargetTexture("GBuffer_RenderResult"), presentSampler.get());
-            cmd->SetTexture(1, renderer->GetRenderTargetTexture("GBuffer_UI"), presentSampler.get());
+            // cmd->SetTexture(0, renderer->GetRenderTargetTexture("GBuffer_RenderResult"), presentSampler.get());
+            // cmd->SetTexture(1, renderer->GetRenderTargetTexture("GBuffer_UI"), presentSampler.get());
             cmd->Draw(3, 1, 0, 0);
         }
 

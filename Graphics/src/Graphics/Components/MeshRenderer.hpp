@@ -1,12 +1,10 @@
 #pragma once
 
 #include "Graphics/Renderer.hpp"
-#include "Components/System/Transform.hpp"
 #include "Graphics/Material.hpp"
-#include "Graphics/Vertex.hpp"
 #include "Graphics/Mesh.hpp"
 #include "GarbageCollector/Ref.hpp"
-
+#include "Components/Base/Behaviour.hpp"
 
 #include "Matrix4x4.hpp"
 

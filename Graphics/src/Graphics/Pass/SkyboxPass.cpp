@@ -43,30 +43,30 @@ namespace VoidCore::Rendering::Deferred
         skyboxPipeline = GetDevice().CreatePipeline(desc);
     }
 
-    void SkyboxPass::Execute(ICommandList *cmd, Renderer *renderer)
+    void SkyboxPass::Execute(ICommandList *cmd, Renderer *renderer, CameraData& cameraData)
     {
-        ITexture *albedoTex = renderer->GetRenderTargetTexture("GBuffer_Lit");
-        ITexture *depthTex = renderer->GetRenderTargetTexture("GBuffer_Depth");
+        // ITexture *albedoTex = renderer->GetRenderTargetTexture("GBuffer_Lit");
+        // ITexture *depthTex = renderer->GetRenderTargetTexture("GBuffer_Depth");
 
-        if (!albedoTex || !depthTex || !skyboxPipeline)
-            return;
+        // if (!albedoTex || !depthTex || !skyboxPipeline)
+        //     return;
 
-        RenderPassDesc passDesc;
-        passDesc.debugName = "Deferred Skybox Pass";
-        passDesc.colorCount = 1;
-        passDesc.colors[0].texture = albedoTex;
-        passDesc.colors[0].loadOp = LoadOp::Load;
+        // RenderPassDesc passDesc;
+        // passDesc.debugName = "Deferred Skybox Pass";
+        // passDesc.colorCount = 1;
+        // passDesc.colors[0].texture = albedoTex;
+        // passDesc.colors[0].loadOp = LoadOp::Load;
 
-        passDesc.hasDepth = true;
-        passDesc.depth.texture = depthTex;
-        passDesc.depth.loadOp = LoadOp::Load;
+        // passDesc.hasDepth = true;
+        // passDesc.depth.texture = depthTex;
+        // passDesc.depth.loadOp = LoadOp::Load;
 
-        cmd->BeginRenderPass(passDesc);
-        cmd->SetPipeline(skyboxPipeline.get());
-        cmd->SetUniformBuffer(0, renderer->GetCameraBuffer());
+        // cmd->BeginRenderPass(passDesc);
+        // cmd->SetPipeline(skyboxPipeline.get());
+        // cmd->SetUniformBuffer(0, renderer->GetCameraBuffer());
 
-        cmd->Draw(3, 1, 0, 0);
+        // cmd->Draw(3, 1, 0, 0);
 
-        cmd->EndRenderPass();
+        // cmd->EndRenderPass();
     }
 }
