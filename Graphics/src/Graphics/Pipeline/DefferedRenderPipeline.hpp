@@ -14,7 +14,7 @@ namespace VoidCore::Rendering::Deferred
 
     public:
         DeferredRenderPipeline();
-        void OnResize(int width, int height);
+        void OnResize(int width, int height) override;
         void AddPass(std::unique_ptr<RenderPass> pass, RenderPassEvent renderEvent) override;
         void Execute(RenderContext &context) override;
     };

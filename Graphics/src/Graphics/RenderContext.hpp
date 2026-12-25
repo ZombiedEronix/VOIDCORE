@@ -1,9 +1,9 @@
 #pragma once
 
+#include "CameraData.hpp"
 #include "Device/ICommandList.hpp"
 #include "Device/IBuffer.hpp"
-#include "Graphics/Queue/GeometryRenderQueue.hpp"
-
+#include "Queue/GeometryRenderQueue.hpp"
 namespace VoidCore::Rendering
 {
     struct RenderContext

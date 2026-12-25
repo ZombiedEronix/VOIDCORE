@@ -30,14 +30,14 @@ Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<uint32_t> &ind
     boundingRadius = 0.0f;
     if (!vertices.empty())
     {
-        glm::vec3 minBox = vertices[0].position;
-        glm::vec3 maxBox = vertices[0].position;
+        VoidCore::Vector3 minBox = vertices[0].position;
+        VoidCore::Vector3 maxBox = vertices[0].position;
         for (const auto &v : vertices)
         {
             minBox = VoidCore::Vector3::Min(minBox, v.position);
             maxBox = VoidCore::Vector3::Max(maxBox, v.position);
         }
-        glm::vec3 center = (minBox + maxBox) * 0.5f;
+        VoidCore::Vector3 center = (minBox + maxBox) * 0.5f;
         for (const auto &v : vertices)
         {
             float dist = VoidCore::Vector3::Distance(v.position, center);

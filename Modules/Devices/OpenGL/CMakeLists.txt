@@ -1,20 +1,20 @@
-#=================GL=================
-if(WIN32)
-    target_link_libraries(VOIDCORE PRIVATE opengl32)
-else()
-    target_link_libraries(VOIDCORE PRIVATE GL pthread dl)
-endif()
-#=================GL=================
 
-#=================VPAK=================#
-add_library(VPAK STATIC
-    "*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/libs/glad"
-)
+file(GLOB_RECURSE VOID_CORE_OPENGL_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/GL45/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/GL45/*.hpp"
+    )
+    
+    add_library(VOID_CORE_OPENGL OBJECT ${VOID_CORE_OPENGL_SOURCES})
+    add_library(VOIDCORE::OpenGL ALIAS VOID_CORE_OPENGL)
 
-target_include_directories(VPAK PUBLIC`
-    ${CMAKE_CURRENT_SOURCE_DIR}
-)
+    target_include_directories(VOID_CORE_OPENGL PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/libs/
+    )
 
-target_link_libraries(VPAK PUBLIC VOID_CORE)
-#=================VPAK=================#
+    #=================GL=================
+    if(WIN32)
+        target_link_libraries(VOID_CORE_OPENGL PRIVATE opengl32 VOIDCORE::GRAPHICS)
+    else()
+        target_link_libraries(VOID_CORE_OPENGL PRIVATE GL pthread dl VOIDCORE::GRAPHICS)
+    endif()
+    #=================GL=================

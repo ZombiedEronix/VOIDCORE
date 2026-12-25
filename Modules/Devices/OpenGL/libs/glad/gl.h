@@ -25,7 +25,7 @@
  *    http://glad.sh/#api=gl%3Acore%3D4.6&extensions=GL_ARB_direct_state_access%2CGL_ARB_gl_spirv%2CGL_ARB_spirv_extensions&generator=c&options=HEADER_ONLY%2CLOADER
  *
  */
-
+#pragma once
 #ifndef GLAD_GL_H_
 #define GLAD_GL_H_
 

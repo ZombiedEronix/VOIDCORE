@@ -64,7 +64,7 @@ namespace VoidCore::RHI::OpenGL
         if (!offscreen)
         {
             width = m_window->GetWidth();
-            height = m_window->GetWidth();
+            height = m_window->GetHeight();
         }
         else
         {

@@ -32,6 +32,8 @@ VoidCore::SceneManagement::Scene *BuildScene()
 
 int main()
 {
+    VoidCore::Core::Engine::Initialize();
+
     if (!ResourceManager::MountPak("gamedata.vpak"))
     {
         Debug::LogError("Failed to mount VPAK!");
@@ -39,7 +41,7 @@ int main()
     }
 
     VoidCore::Platform::WindowDesc desc;
-    desc.graphicsAPI = VoidCore::RHI::GraphicsAPI::None;
+    desc.graphicsAPI = VoidCore::RHI::GraphicsAPI::OpenGL;
     auto* window = VoidCore::Platform::WindowManager::CreateWindow(desc);
     if (!window)
         return -1;
@@ -57,6 +59,5 @@ int main()
 
     SceneManager::LoadScene(BuildScene(), LoadSceneMode::Single);
     VoidCore::Core::Engine::Run();
-
     return 0;
 }

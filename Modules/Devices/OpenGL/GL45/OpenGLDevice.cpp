@@ -37,13 +37,11 @@ namespace VoidCore::RHI::OpenGL
         }
         m_context->MakeCurrent();
 
-        // Получаем загрузчик функций через абстракцию контекста
-        static VoidCore::Platform::IGraphicsContext* s_activeCtx = nullptr;
+        static VoidCore::Platform::IGraphicsContext *s_activeCtx = nullptr;
         s_activeCtx = m_context.get();
 
-        const int version = gladLoadGL([](const char* name) -> GLADapiproc {
-            return s_activeCtx ? reinterpret_cast<GLADapiproc>(s_activeCtx->GetProcAddress(name)) : nullptr;
-        });
+        const int version = gladLoadGL([](const char *name) -> GLADapiproc
+                                       { return s_activeCtx ? reinterpret_cast<GLADapiproc>(s_activeCtx->GetProcAddress(name)) : nullptr; });
 
         if (version == 0)
         {
@@ -92,7 +90,10 @@ namespace VoidCore::RHI::OpenGL
     {
         if (m_context)
         {
-            WaitIdle();
+            if (glFinish)
+            {
+                glFinish();
+            }
             m_cmd.reset();
             m_context.reset();
         }

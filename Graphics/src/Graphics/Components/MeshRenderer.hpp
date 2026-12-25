@@ -2,10 +2,10 @@
 
 #include "Graphics/Renderer.hpp"
 #include "Graphics/Material.hpp"
+#include "Graphics/Vertex.hpp"
 #include "Graphics/Mesh.hpp"
 #include "GarbageCollector/Ref.hpp"
 #include "Components/Base/Behaviour.hpp"
-
 #include "Matrix4x4.hpp"
 
 namespace VoidCore::Rendering

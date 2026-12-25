@@ -9,13 +9,18 @@ namespace VoidCore::Core
 		static void Run();
 		/// @brief Shuts down the engine and stops the cycle by unloading the scenes and clearing all resources.
 		static void ShutDown();
+		/// @brief Initialize Engine
+		static void Initialize();
 
 		private:
 		static inline bool isRunning = false;
 		/// @brief Game Loop
 		static void Update();
 
+		
 		/// @brief Outputs the logo of the game engine in the log outputs.
 		static void PrintLogo();
+
+		static inline bool isInitialized;
 	};
 }

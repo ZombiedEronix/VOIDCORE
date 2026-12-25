@@ -22,8 +22,24 @@ namespace VoidCore::Platform
         if (desc.hidden)
             flags |= SDL_WINDOW_HIDDEN;
 
-        // !!
-        // Если используешь OpenGL или Vulkan в RHI, при необходимости добавь SDL_WINDOW_OPENGL / SDL_WINDOW_VULKAN
+        switch (desc.graphicsAPI)
+        {
+        case RHI::GraphicsAPI::OpenGL:
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 5);
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+            SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
+            flags |= SDL_WINDOW_OPENGL;
+            break;
+
+        case RHI::GraphicsAPI::Vulkan:
+            flags |= SDL_WINDOW_VULKAN;
+            break;
+
+        default:
+            break;
+        }
+
         m_window = SDL_CreateWindow(desc.title.c_str(), desc.width, desc.height, flags);
         if (!m_window)
         {
@@ -35,7 +51,8 @@ namespace VoidCore::Platform
     {
         if (m_window)
         {
-            SDL_DestroyWindow(m_window);
+            if (SDL_WasInit(SDL_INIT_VIDEO))
+                SDL_DestroyWindow(m_window);
             m_window = nullptr;
         }
     }
@@ -92,13 +109,6 @@ namespace VoidCore::Platform
     {
         if (m_window)
             SDL_ShowWindow(m_window);
-
-        SDL_Surface *surf = SDL_GetWindowSurface(m_window);
-        if (surf)
-        {
-            SDL_FillSurfaceRect(surf, nullptr, SDL_MapSurfaceRGB(surf, 0, 0, 0));
-            SDL_UpdateWindowSurface(m_window);
-        }
     }
 
     void Window::Hide()

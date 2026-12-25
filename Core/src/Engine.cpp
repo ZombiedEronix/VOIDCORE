@@ -11,18 +11,32 @@
 namespace VoidCore::Core
 {
     using namespace VoidCore::SceneManagement;
-    // using namespace VoidCore::Rendering;
+
+    void Engine::Initialize()
+    {
+        if (!isInitialized)
+        {
+            PrintLogo();
+            Debug::Log("Initializing VoidCore (C++20)");
+            Loop::Execute(Stage::Initialization);
+            isInitialized = true;
+        }
+        else
+        {
+            Debug::LogWarning("Engine is already initialized.");
+        }
+    }
+
     void Engine::Run()
     {
-        PrintLogo();
-        Debug::Log("Initializing VoidCore (C++20)");
-        isRunning = true;
-
-        Loop::Execute(Stage::Initialization);
-
-        while (isRunning)
+        if (isInitialized)
         {
-            Update();
+            isRunning = true;
+
+            while (isRunning)
+            {
+                Update();
+            }
         }
     }
 
@@ -37,8 +51,6 @@ namespace VoidCore::Core
         Loop::Execute(Stage::Update);
         SceneManager::Update();
         Loop::Execute(Stage::EndFrame);
-        
-
 
         GC::Collect();
     }

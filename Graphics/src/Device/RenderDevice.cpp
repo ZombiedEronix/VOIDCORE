@@ -1,42 +1,32 @@
-#include "Device/RenderDevice.hpp"
-#include "Debug.h"
-
-#ifndef VC_RHI_OPENGL
-#define VC_RHI_OPENGL 1
-#endif
-#ifndef VC_RHI_VULKAN
-#define VC_RHI_VULKAN 0
-#endif
-#ifndef VC_RHI_D3D11
-#define VC_RHI_D3D11 0
-#endif
-#ifndef VC_RHI_METAL
-#define VC_RHI_METAL 0
-#endif
-
-#if VC_RHI_OPENGL
-#include "Device/Null/Device.hpp"
-#endif
+#include "RHI.hpp"
+#include "Null/Device.hpp"
+#include <unordered_map>
 
 namespace VoidCore::RHI
 {
-    static IRenderDevice *s_device = nullptr;
+    static IRenderDevice* s_device = nullptr;
+
+    static std::unordered_map<GraphicsAPI, DeviceFactoryFn>& GetRegistry()
+    {
+        static std::unordered_map<GraphicsAPI, DeviceFactoryFn> registry;
+        return registry;
+    }
+
+    void RegisterRenderDevice(GraphicsAPI api, DeviceFactoryFn factory)
+    {
+        GetRegistry()[api] = factory;
+    }
 
     std::unique_ptr<IRenderDevice> CreateRenderDevice(GraphicsAPI api)
     {
-        switch (api)
+        auto& reg = GetRegistry();
+        if (auto it = reg.find(api); it != reg.end() && it->second)
         {
-// #if VC_RHI_OPENGL
-//         case GraphicsAPI::OpenGL:
-//             return std::make_unique<OpenGL::OpenGLDevice>();
-// #endif
-        case GraphicsAPI::None:
-        default:
-            return std::make_unique<Null::NullDevice>();
+            return it->second();
         }
+        return std::make_unique<Null::NullDevice>();
     }
 
-
-    void SetDevice(IRenderDevice *device) { s_device = device; }
-    IRenderDevice &GetDevice() { return *s_device; }
+    void SetDevice(IRenderDevice* device) { s_device = device; }
+    IRenderDevice& GetDevice() { return *s_device; }
 }

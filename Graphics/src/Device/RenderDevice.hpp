@@ -1,16 +1,31 @@
 #pragma once
 #include <memory>
-#include "Device/IRenderDevice.hpp"
+#include "IRenderDevice.hpp"
 
-// The only point where the engine "selects the API". The rest of the code is only visible
-// interfaces from IRenderDevice.hpp.
 namespace VoidCore::RHI
 {
-    // nullptr if the backend is not built or implemented.
+    using DeviceFactoryFn = std::unique_ptr<IRenderDevice>(*)();
+    
     std::unique_ptr<IRenderDevice> CreateRenderDevice(GraphicsAPI api);
+    void RegisterRenderDevice(GraphicsAPI api, DeviceFactoryFn factory);
 
-    // Global access to the active device (Mesh/Texture/Material are created
-    // from places where the device cannot be transferred). Window puts it after Initialize.
-    void SetDevice(IRenderDevice *device);
-    IRenderDevice &GetDevice();
+    void SetDevice(IRenderDevice* device);
+    IRenderDevice& GetDevice();
+
+    struct DeviceRegistrar {
+        DeviceRegistrar(GraphicsAPI api, DeviceFactoryFn factory) {
+            RegisterRenderDevice(api, factory);
+        }
+    };
 }
+
+#define VOID_CONCAT_IMPL(x, y) x##y
+#define VOID_CONCAT(x, y) VOID_CONCAT_IMPL(x, y)
+
+#define REGISTER_RHI_DEVICE(api, DeviceClass) \
+    namespace { \
+        std::unique_ptr<VoidCore::RHI::IRenderDevice> VOID_CONCAT(CreateRhiDevice_, __LINE__)() { \
+            return std::make_unique<DeviceClass>(); \
+        } \
+        static VoidCore::RHI::DeviceRegistrar VOID_CONCAT(s_regRhiDevice_, __LINE__)(api, &VOID_CONCAT(CreateRhiDevice_, __LINE__)); \
+    }

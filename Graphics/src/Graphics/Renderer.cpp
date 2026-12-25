@@ -128,7 +128,7 @@ namespace VoidCore::Rendering
 
         renderContext.cameraData = &camData;
         Material::UpdateAll(renderContext.cmd);
-
+        
         UploadFrameData();
         UploadInstances(*renderContext.opaqueQueue);
         UploadLightData();
@@ -149,21 +149,21 @@ namespace VoidCore::Rendering
 
     void Renderer::DrawBatch(const std::vector<GeometryRenderCommand>& queue)
     {
-        for (size_t i = 0; i < queue.size();)
-        {
-            const size_t start = i;
-            while (i < queue.size() && queue[i].material == queue[start].material && queue[i].mesh == queue[start].mesh)
-                i++;
+        // for (size_t i = 0; i < queue.size();)
+        // {
+        //     const size_t start = i;
+        //     while (i < queue.size() && queue[i].material == queue[start].material && queue[i].mesh == queue[start].mesh)
+        //         i++;
 
-            const uint32_t count = static_cast<uint32_t>(i - start);
-            const Mesh* mesh = queue[start].mesh;
+        //     const uint32_t count = static_cast<uint32_t>(i - start);
+        //     const Mesh* metarget_link_libraries(VOID_CORE_GRAPHICS PUBLIC VOID_CORE_DEVICE)sh = queue[start].mesh;
 
-            if (!queue[start].material->Apply(renderContext.cmd))
-                continue;
+        //     if (!queue[start].material->Apply(renderContext.cmd))
+        //         continue;
 
-            renderContext.cmd->SetVertexBuffer(0, mesh->vertexBuffer.get());
-            renderContext.cmd->SetIndexBuffer(mesh->indexBuffer.get(), IndexType::UInt32);
-            renderContext.cmd->DrawIndexed(static_cast<uint32_t>(mesh->GetIndexCount()), count, 0, 0, static_cast<uint32_t>(start));
-        }
+        //     renderContext.cmd->SetVertexBuffer(0, mesh->vertexBuffer.get());
+        //     renderContext.cmd->SetIndexBuffer(mesh->indexBuffer.get(), IndexType::UInt32);
+        //     renderContext.cmd->DrawIndexed(static_cast<uint32_t>(mesh->GetIndexCount()), count, 0, 0, static_cast<uint32_t>(start));
+        // }
     }
 }

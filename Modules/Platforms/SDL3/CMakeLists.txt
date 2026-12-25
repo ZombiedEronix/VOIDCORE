@@ -3,6 +3,7 @@
 #=================VOID_CORE::PLATFORM::SDL3=================#
 add_library(VOID_CORE_SDL3 OBJECT
 src/Window.cpp
+src/Context.cpp
 )
 add_library(VOIDCORE::SDL3 ALIAS VOID_CORE_SDL3)
 
