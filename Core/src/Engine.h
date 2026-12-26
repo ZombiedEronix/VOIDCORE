@@ -10,7 +10,7 @@ namespace VoidCore::Core
 		/// @brief Shuts down the engine and stops the cycle by unloading the scenes and clearing all resources.
 		static void ShutDown();
 		/// @brief Initialize Engine
-		static void Initialize();
+		static void Initialize(int argc = 0, char* argv[] = nullptr);
 
 		private:
 		static inline bool isRunning = false;

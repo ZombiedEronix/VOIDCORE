@@ -2,7 +2,7 @@
 file(GLOB_RECURSE JOLT_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/libs/Jolt/Jolt/*.cpp"
 )
-
+##!!
 add_library(Jolt STATIC ${JOLT_SOURCES})
 
 target_include_directories(Jolt PUBLIC #!!

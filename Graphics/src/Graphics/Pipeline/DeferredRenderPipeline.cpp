@@ -3,10 +3,10 @@
 #include "../Pass/RenderPass.hpp"
 #include "../Pass/RenderPassEvent.hpp"
 
-// #include "../Pass/GeometryPass.hpp"
-// #include "../Pass/LightingPass.hpp"
+#include "../Pass/GeometryPass.hpp"
+#include "../Pass/LightingPass.hpp"
 // #include "../Pass/PostProcessPass.hpp"
-// #include "../Pass/PresentPass.hpp"
+#include "../Pass/PresentPass.hpp"
 // #include "../Pass/SkyboxPass.hpp"
 
 namespace VoidCore::Rendering::Deferred
@@ -19,9 +19,7 @@ namespace VoidCore::Rendering::Deferred
         // AddPass(std::make_unique<LightingPass>(), RenderPassEvent::AfterGeometry);
         // AddPass(std::make_unique<SkyboxPass>(), RenderPassEvent::BeforeUI);
         // AddPass(std::make_unique<PostProcessPass>(), RenderPassEvent::BeforeUI);
-        // AddPass(std::make_unique<PresentPass>(), RenderPassEvent::AfterUI);
-
-        // Window::OnResize.Add([this](int width, int height) { OnResize(width, height); });
+        AddPass(std::make_unique<PresentPass>(), RenderPassEvent::AfterUI);
     }
 
     void DeferredRenderPipeline::OnResize(int width, int height)
@@ -53,7 +51,7 @@ namespace VoidCore::Rendering::Deferred
         {
             if (pass)
             {
-                // pass->Execute(cmd, renderer); //!!
+                pass->Execute(context);
             }
         }
     }

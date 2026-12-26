@@ -1,70 +1,135 @@
-#include <Loop.hpp>
+#include <IModule.hpp>
 #include <SceneManagement/SceneManager.hpp>
 #include <SceneManagement/Scene.hpp>
 #include <Platform/WindowManager.hpp>
 #include "Graphics/Renderer.hpp"
 #include "Graphics/Components/Camera.hpp"
 #include "Graphics/Components/MeshRenderer.hpp"
+#include <memory>
+#include <Engine.h>
+#include <Debug.h>
+
+#include "Device/RenderDevice.hpp"
 
 namespace VoidCore::Rendering
 {
-    static std::unique_ptr<Renderer> s_renderer;
-
-    static void InitGraphics()
+    class RenderingModule : public IModule
     {
-        s_renderer = std::make_unique<Renderer>();
-    }
+    public:
+        void Initialize(int argc, char *argv[]) override
+        {
+            (void)argc;
+            (void)argv;
 
-    static void RenderFrame()
-    {
-        // Platform::IWindow* mainWin = Platform::WindowManager::GetMainWindow();
-        // if (!mainWin || !s_renderer) return;
+            VoidCore::Platform::WindowDesc desc;
+            desc.graphicsAPI = VoidCore::RHI::GraphicsAPI::OpenGL;
+            auto *window = VoidCore::Platform::WindowManager::CreateWindow(desc);
+            if (window)
+            {
+                window->Show();
+            }
 
-        // auto* scene = SceneManagement::SceneManager::GetActiveScene();
-        // if (!scene) return;
+            m_renderDevice = VoidCore::RHI::CreateRenderDevice(desc.graphicsAPI);
+            VoidCore::RHI::DeviceDesc devDesc{};
+            if (!m_renderDevice || !m_renderDevice->Initialize(window, devDesc))
+            {
+                Debug::LogError("Failed to initialize RHI device!");
+            }
+            VoidCore::RHI::SetDevice(m_renderDevice.get());
 
-        // auto* device = mainWin->GetRenderDevice(); // или твой RHI::GetDevice()
-        // if (!device) return;
+            s_renderer = std::make_unique<Renderer>();
+        }
 
-        // s_renderer->BeginFrame(device->BeginFrame());
+        void Update(float deltaTime) override
+        {
+            (void)deltaTime;
 
-        // // 1. Находим активную камеру
-        // Camera* activeCam = nullptr;
-        // for (auto* obj : scene->GetGameObjects()) {
-        //     if (!obj->IsActive()) continue;
-        //     if (auto* cam = obj->GetComponent<Camera>()) {
-        //         activeCam = cam;
-        //         break;
-        //     }
-        // }
+            auto &windows = VoidCore::Platform::WindowManager::GetAllWindows();
+            if (!windows.empty())
+            {
+                VoidCore::Platform::WindowManager::PollAllEvents();
 
-        // // 2. Собираем свет и меши со сцены
-        // if (activeCam) {
-        //     s_renderer->SetCamera(activeCam);
+                if (auto *mainWin = VoidCore::Platform::WindowManager::GetMainWindow())
+                {
+                    if (mainWin->ShouldClose())
+                    {
+                        VoidCore::Core::Engine::ShutDown();
+                        return;
+                    }
+                }
 
-        //     for (auto* obj : scene->GetGameObjects()) {
-        //         if (!obj->IsActive()) continue;
+                std::erase_if(windows, [](const auto &w)
+                              { return w && w->ShouldClose(); });
+            }
 
-        //         if (auto* light = obj->GetComponent<Light>())
-        //             s_renderer->SubmitLight(light->info);
+            RenderFrame();
+        }
 
-        //         if (auto* mr = obj->GetComponent<MeshRenderer>()) {
-        //             if (mr->mesh && mr->material)
-        //                 s_renderer->Submit(mr->mesh, mr->material, obj->transform->WorldMatrix());
-        //         }
-        //     }
-        // }
+        void Shutdown() override
+        {
+            s_renderer.reset();
+            m_renderDevice.reset();
+            VoidCore::RHI::SetDevice(nullptr);
+        }
 
-        // s_renderer->Flush();
-        // device->EndFrame();
-    }
+    private:
+        void RenderFrame()
+        {
+            auto &device = VoidCore::RHI::GetDevice();
+            if (!s_renderer)
+                return;
 
-    static void ShutdownGraphics()
-    {
-        s_renderer.reset();
-    }
+            auto *cmdList = device.BeginFrame();
+            if (!cmdList)
+                return;
 
-    VOID_HOOK_STAGE(VoidCore::Stage::Initialization, 10, InitGraphics);
-    VOID_HOOK_STAGE(VoidCore::Stage::EndFrame,       10, RenderFrame);
-    VOID_HOOK_STAGE(VoidCore::Stage::Shutdown,       10, ShutdownGraphics);
+            s_renderer->BeginFrame(cmdList);
+
+            CameraData camData{};
+            auto *scene = SceneManagement::SceneManager::currentScene;
+            if (scene)
+            {
+                for (auto &objRef : scene->gameObjects)
+                {
+                    GameObject *obj = objRef.Get();
+                    if (!obj) continue;
+                    if (!camData.camera)
+                    {
+                        if (auto *cam = obj->GetComponent<Camera>())
+                        {
+                            camData.camera = cam;
+                        }
+                    }
+
+                    if (auto *meshRenderer = obj->GetComponent<MeshRenderer>())
+                    {
+                        meshRenderer->Render(*s_renderer);
+                    }
+                }
+            }
+
+            auto* mainWin = VoidCore::Platform::WindowManager::GetMainWindow();
+            if (mainWin)
+            {
+                auto size = mainWin->GetSize();
+                camData.width = static_cast<uint32_t>(size.x);
+                camData.height = static_cast<uint32_t>(size.y);
+            }
+            else
+            {
+                camData.width = 1280;
+                camData.height = 720;
+            }
+
+            s_renderer->RenderCamera(camData);
+
+            s_renderer->EndFrame();
+            device.EndFrame();
+        }
+
+        std::unique_ptr<VoidCore::RHI::IRenderDevice> m_renderDevice = nullptr;
+        std::unique_ptr<Renderer> s_renderer = nullptr;
+    };
+
+    VOID_REGISTER_MODULE(RenderingModule, 10);
 }

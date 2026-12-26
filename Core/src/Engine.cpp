@@ -6,19 +6,21 @@
 #include "EngineTime.h"
 #include "Debug.h"
 
-#include "Loop.hpp"
+#include "IModule.hpp"
 
 namespace VoidCore::Core
 {
     using namespace VoidCore::SceneManagement;
 
-    void Engine::Initialize()
+    void Engine::Initialize(int argc, char* argv[])
     {
         if (!isInitialized)
         {
             PrintLogo();
             Debug::Log("Initializing VoidCore (C++20)");
-            Loop::Execute(Stage::Initialization);
+            
+            ModuleManager::Get().InitializeAll(argc, argv);
+            
             isInitialized = true;
         }
         else
@@ -46,11 +48,11 @@ namespace VoidCore::Core
         // Resetting all input values
         // Input::NewFrame();
         Time::Update();
-        Loop::Execute(Stage::BeginFrame);
-        Loop::Execute(Stage::FixedUpdate);
-        Loop::Execute(Stage::Update);
+        
+        float dt = static_cast<float>(Time::GetDeltaTime());
+        ModuleManager::Get().UpdateAll(dt);
+
         SceneManager::Update();
-        Loop::Execute(Stage::EndFrame);
 
         GC::Collect();
     }
@@ -77,7 +79,9 @@ namespace VoidCore::Core
         Debug::Log("Engine is shutting down.");
         isRunning = false;
         SceneManager::UnloadScene();
-        Loop::Execute(Stage::Shutdown);
+        
+        ModuleManager::Get().ShutdownAll();
+
         // ResourceManager::Clear();
         Debug::Log("GoodBye!");
     }

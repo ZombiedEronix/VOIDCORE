@@ -6,6 +6,8 @@
 #include "Queue/GeometryRenderQueue.hpp"
 namespace VoidCore::Rendering
 {
+    class Renderer;
+
     struct RenderContext
     {
         RHI::ICommandList *cmd = nullptr;
@@ -16,5 +18,6 @@ namespace VoidCore::Rendering
         RHI::VRef<RHI::IBuffer> lightBuffer = nullptr;
 
         GeometryRenderQueue *opaqueQueue = nullptr;
+        Renderer *renderer = nullptr;
     };
 }
