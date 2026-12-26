@@ -56,10 +56,11 @@ namespace VoidCore::Rendering::Deferred
         screenPipeline = GetDevice().CreatePipeline(desc);
     }
 
-    void PresentPass::Execute(RenderContext& context)
+    void PresentPass::Execute(RenderContext &context)
     {
-        auto* cmd = context.cmd;
-        if (!cmd) return;
+        auto *cmd = context.cmd;
+        if (!cmd)
+            return;
 
         RenderPassDesc presentPass;
 
@@ -67,7 +68,7 @@ namespace VoidCore::Rendering::Deferred
         presentPass.colorCount = 1;
         presentPass.colors[0].texture = nullptr;
         presentPass.colors[0].loadOp = LoadOp::Clear;
-        presentPass.colors[0].clearColor[0] = 0.15f;
+        presentPass.colors[0].clearColor[0] = 1.0f;
         presentPass.colors[0].clearColor[1] = 0.15f;
         presentPass.colors[0].clearColor[2] = 0.25f;
         presentPass.colors[0].clearColor[3] = 1.0f;
@@ -82,6 +83,7 @@ namespace VoidCore::Rendering::Deferred
             if (context.cameraBuffer)
             {
                 cmd->SetUniformBuffer(0, context.cameraBuffer.get());
+                cmd->SetTexture(0, context.cameraData->gAlbedo, presentSampler.get());
             }
             cmd->Draw(3, 1, 0, 0);
         }

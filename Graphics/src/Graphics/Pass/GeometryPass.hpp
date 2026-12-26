@@ -16,17 +16,8 @@ namespace VoidCore::Rendering::Deferred
 {
     class GeometryPass : public RenderPass
     {
-        private:
-        VoidCore::RHI::VRef<VoidCore::RHI::ITexture> gAlbedoTexture;
-        VoidCore::RHI::VRef<VoidCore::RHI::ITexture> gDepthTexture;
-        VoidCore::RHI::VRef<VoidCore::RHI::ITexture> gNormalTexture;
-
-        public:
-        GeometryPass();
-
-        VoidCore::RHI::ITexture* GetAlbedoTexture() const { return gAlbedoTexture.get(); }
-        
+    public:
         void OnResize(int width, int height) override;
-        void Execute(RenderContext& context) override;
+        void Execute(RenderContext &context) override;
     };
 }

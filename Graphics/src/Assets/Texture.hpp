@@ -1,6 +1,8 @@
 #pragma once
 #include "Device/RHI.hpp"
 #include "Object.hpp"
+#include "GarbageCollector/Ref.hpp"
+
 
 class Texture : public Object
 {
@@ -16,7 +18,7 @@ public:
 	VoidCore::RHI::ISampler *GetSampler() const;
 	void SetSampler(VoidCore::RHI::VRef<VoidCore::RHI::ISampler> s) { sampler = std::move(s); }
 
-	static void ReleaseSharedResources();
+	static Ref<Texture> GetWhiteTexture();
 
 private:
 	VoidCore::RHI::VRef<VoidCore::RHI::ITexture> texture;

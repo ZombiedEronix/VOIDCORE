@@ -11,7 +11,7 @@ class GeometryRenderQueue
 {
 private:
     std::vector<GeometryRenderCommand> m_Queue;
-
+    void DrawBatch(const std::vector<GeometryRenderCommand>& queue);
 public:
     GeometryRenderQueue() = default;
     ~GeometryRenderQueue() = default;

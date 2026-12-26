@@ -11,6 +11,7 @@
 #include "Graphics/Components/Camera.hpp"
 #include "Graphics/Mesh.hpp"
 #include "Graphics/Material.hpp"
+#include "Assets/Texture.hpp"
 #include "Graphics/Vertex.hpp"
 
 using namespace VoidCore;
@@ -24,19 +25,19 @@ VoidCore::SceneManagement::Scene *BuildScene()
     Ref<GameObject> camObj = new GameObject();
     camObj->name = "EditorCamera";
     camObj->transform->SetPosition({0.0f, 2.0f, -5.0f});
-    camObj->transform->SetRotation({20.0f, 0.0f, 0.0f});
+    camObj->transform->SetRotation({0.0f, 45.0f, 0.0f});
     camObj->AddComponent<Camera>();
 
-    Ref<Mesh> cubeMesh = ResourceManager::Load<Mesh>("models/cube.obj");
+    Ref<Mesh> cubeMesh = ResourceManager::Load<Mesh>("models/Cube.obj");
     Ref<Material> cubeMat = ResourceManager::Load<Material>("materials/Lit.vcmt");
+    cubeMat->SetTexture(0, Texture::GetWhiteTexture().Get());
 
     Vector3 positions[] = {
         {0.0f, 0.0f, 0.0f},
         {2.0f, 0.0f, 2.0f},
         {-2.0f, 0.0f, 2.0f},
         {0.0f, 2.0f, 2.0f},
-        {0.0f, -2.0f, 2.0f}
-    };
+        {0.0f, -2.0f, 2.0f}};
 
     for (int i = 0; i < 5; ++i)
     {
@@ -64,17 +65,15 @@ VoidCore::SceneManagement::Scene *BuildScene()
     return editorScene;
 }
 
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
-    VoidCore::Core::Engine::Initialize(argc, argv);
-
     if (!ResourceManager::MountPak("gamedata.vpak"))
     {
         Debug::LogError("Failed to mount VPAK!");
         return -1;
     }
 
-
+    VoidCore::Core::Engine::Initialize(argc, argv);
     SceneManager::LoadScene(BuildScene(), LoadSceneMode::Single);
     VoidCore::Core::Engine::Run();
     return 0;

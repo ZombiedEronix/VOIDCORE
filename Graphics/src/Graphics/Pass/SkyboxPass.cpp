@@ -1,5 +1,5 @@
 #include "SkyboxPass.hpp"
-// #include "Assets/ResourceManager.h"
+#include "Assets/ResourceManager.hpp"
 #include "GeometryPass.hpp"
 
 namespace VoidCore::Rendering::Deferred
@@ -8,7 +8,7 @@ namespace VoidCore::Rendering::Deferred
 
     SkyboxPass::SkyboxPass()
     {
-        // skyboxShader = ResourceManager::GetShader("Assets/shaders/Deferred/Skybox/Procedural"); //!!
+        skyboxShader = ResourceManager::Load<Shader>("shaders/Deferred/Skybox/Procedural.vcsp");
         CreatePipeline();
     }
 
@@ -43,30 +43,30 @@ namespace VoidCore::Rendering::Deferred
         skyboxPipeline = GetDevice().CreatePipeline(desc);
     }
 
-    void SkyboxPass::Execute(RenderContext& context)
+    void SkyboxPass::Execute(RenderContext &context)
     {
-        // ITexture *albedoTex = renderer->GetRenderTargetTexture("GBuffer_Lit");
-        // ITexture *depthTex = renderer->GetRenderTargetTexture("GBuffer_Depth");
+        ITexture *albedoTex = context.cameraData->gAlbedo;
+        ITexture *depthTex = context.cameraData->gDepth;
 
-        // if (!albedoTex || !depthTex || !skyboxPipeline)
-        //     return;
+        if (!albedoTex || !depthTex || !skyboxPipeline)
+             return;
 
-        // RenderPassDesc passDesc;
-        // passDesc.debugName = "Deferred Skybox Pass";
-        // passDesc.colorCount = 1;
-        // passDesc.colors[0].texture = albedoTex;
-        // passDesc.colors[0].loadOp = LoadOp::Load;
+        RenderPassDesc passDesc;
+        passDesc.debugName = "Deferred Skybox Pass";
+        passDesc.colorCount = 1;
+        passDesc.colors[0].texture = albedoTex;
+        passDesc.colors[0].loadOp = LoadOp::Load;
 
-        // passDesc.hasDepth = true;
-        // passDesc.depth.texture = depthTex;
-        // passDesc.depth.loadOp = LoadOp::Load;
+        passDesc.hasDepth = true;
+        passDesc.depth.texture = depthTex;
+        passDesc.depth.loadOp = LoadOp::Load;
 
-        // cmd->BeginRenderPass(passDesc);
-        // cmd->SetPipeline(skyboxPipeline.get());
-        // cmd->SetUniformBuffer(0, renderer->GetCameraBuffer());
+        context.cmd->BeginRenderPass(passDesc);
+        context.cmd->SetPipeline(skyboxPipeline.get());
+        context.cmd->SetUniformBuffer(0, context.cameraBuffer.get());
 
-        // cmd->Draw(3, 1, 0, 0);
+        context.cmd->Draw(3, 1, 0, 0);
 
-        // cmd->EndRenderPass();
+        context.cmd->EndRenderPass();
     }
 }

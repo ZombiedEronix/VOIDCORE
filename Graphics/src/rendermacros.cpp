@@ -85,7 +85,7 @@ namespace VoidCore::Rendering
 
             s_renderer->BeginFrame(cmdList);
 
-            CameraData camData{};
+            Camera *activeCam = nullptr;
             auto *scene = SceneManagement::SceneManager::currentScene;
             if (scene)
             {
@@ -93,11 +93,11 @@ namespace VoidCore::Rendering
                 {
                     GameObject *obj = objRef.Get();
                     if (!obj) continue;
-                    if (!camData.camera)
+                    if (!activeCam)
                     {
                         if (auto *cam = obj->GetComponent<Camera>())
                         {
-                            camData.camera = cam;
+                            activeCam = cam;
                         }
                     }
 
@@ -108,20 +108,21 @@ namespace VoidCore::Rendering
                 }
             }
 
+            uint32_t w = 1280;
+            uint32_t h = 720;
             auto* mainWin = VoidCore::Platform::WindowManager::GetMainWindow();
             if (mainWin)
             {
                 auto size = mainWin->GetSize();
-                camData.width = static_cast<uint32_t>(size.x);
-                camData.height = static_cast<uint32_t>(size.y);
-            }
-            else
-            {
-                camData.width = 1280;
-                camData.height = 720;
+                w = static_cast<uint32_t>(size.x);
+                h = static_cast<uint32_t>(size.y);
             }
 
-            s_renderer->RenderCamera(camData);
+            if (activeCam)
+            {
+                CameraData camData = activeCam->GetCameraData(w, h);
+                s_renderer->RenderCamera(camData);
+            }
 
             s_renderer->EndFrame();
             device.EndFrame();

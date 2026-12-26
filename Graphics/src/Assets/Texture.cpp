@@ -1,10 +1,20 @@
 #include "Texture.hpp"
 #include <stb_image.h>
 #include "Debug.h"
-
 using namespace VoidCore::RHI;
 
-static VRef<ISampler> s_defaultSampler;
+static VoidCore::RHI::VRef<ISampler> s_defaultSampler;
+static Ref<Texture> s_whiteTexture;
+
+Ref<Texture> Texture::GetWhiteTexture()
+{
+	if (!s_whiteTexture)
+	{
+		uint8_t white[4] = {255, 255, 255, 255};
+		s_whiteTexture = new Texture(white, 1, 1, "WhiteTexture", false);
+	}
+	return s_whiteTexture;
+}
 
 static ISampler *DefaultSampler()
 {
@@ -15,11 +25,6 @@ static ISampler *DefaultSampler()
 		s_defaultSampler = GetDevice().CreateSampler(sd);
 	}
 	return s_defaultSampler.get();
-}
-
-void Texture::ReleaseSharedResources()
-{
-	s_defaultSampler.reset();
 }
 
 ISampler *Texture::GetSampler() const

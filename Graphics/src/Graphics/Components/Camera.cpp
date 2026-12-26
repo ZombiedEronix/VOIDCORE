@@ -1,7 +1,61 @@
 #include "Camera.hpp"
 
+#include "Camera.hpp"
+#include "Graphics/CameraData.hpp"
+#include <cmath>
+
 namespace VoidCore
 {
+    void Camera::EnsureGBuffer(uint32_t width, uint32_t height)
+    {
+        if (width == 0 || height == 0) return;
+        if (currentWidth == width && currentHeight == height && gAlbedo && gNormal && gDepth)
+            return;
+
+        currentWidth = width;
+        currentHeight = height;
+
+        auto &device = RHI::GetDevice();
+
+        RHI::TextureDesc albedoDesc;
+        albedoDesc.width = width;
+        albedoDesc.height = height;
+        albedoDesc.format = RHI::Format::RGBA8_UNORM;
+        albedoDesc.usage = RHI::TextureUsage::RenderTarget | RHI::TextureUsage::Sampled;
+        albedoDesc.debugName = "Camera_G_Albedo";
+        gAlbedo = device.CreateTexture(albedoDesc);
+
+        RHI::TextureDesc normalDesc;
+        normalDesc.width = width;
+        normalDesc.height = height;
+        normalDesc.format = RHI::Format::RGBA16_FLOAT;
+        normalDesc.usage = RHI::TextureUsage::RenderTarget | RHI::TextureUsage::Sampled;
+        normalDesc.debugName = "Camera_G_Normal";
+        gNormal = device.CreateTexture(normalDesc);
+
+        RHI::TextureDesc depthDesc;
+        depthDesc.width = width;
+        depthDesc.height = height;
+        depthDesc.format = RHI::Format::D24_UNORM_S8_UINT;
+        depthDesc.usage = RHI::TextureUsage::DepthStencil | RHI::TextureUsage::Sampled;
+        depthDesc.debugName = "Camera_G_Depth";
+        gDepth = device.CreateTexture(depthDesc);
+    }
+
+    Rendering::CameraData Camera::GetCameraData(uint32_t width, uint32_t height)
+    {
+        EnsureGBuffer(width, height);
+
+        Rendering::CameraData data{};
+        data.camera = this;
+        data.width = currentWidth;
+        data.height = currentHeight;
+        data.gAlbedo = gAlbedo.get();
+        data.gNormal = gNormal.get();
+        data.gDepth = gDepth.get();
+        return data;
+    }
+
     Matrix4x4 Camera::GetViewMatrix() const
     {
         return view;
