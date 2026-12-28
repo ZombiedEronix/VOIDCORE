@@ -8,7 +8,7 @@
 
 namespace VoidCore::VPAK
 {
-    class AssetPakWriter
+    class VPAKWriter
     {
     public:
         void SetPriority(uint32_t priority) { m_Priority = priority; }

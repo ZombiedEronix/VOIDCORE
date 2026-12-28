@@ -9,7 +9,7 @@ namespace VoidCore::VPAK
 {
     namespace fs = std::filesystem;
 
-    std::string AssetPakReader::NormalizePathString(std::string_view path)
+    std::string VPAKReader::NormalizePathString(std::string_view path)
     {
         path = NormalizeAssetPathView(path);
         std::string result(path);
@@ -19,13 +19,13 @@ namespace VoidCore::VPAK
         return result;
     }
 
-    void AssetPakReader::UnmountAll()
+    void VPAKReader::UnmountAll()
     {
         m_Lookup.clear();
         m_Archives.clear();
     }
 
-    bool AssetPakReader::Mount(const std::string &pakPath, bool autoMountDependencies)
+    bool VPAKReader::Mount(const std::string &pakPath, bool autoMountDependencies)
     {
         std::unordered_set<std::string> visited;
         for (const auto &arch : m_Archives)
@@ -78,7 +78,7 @@ namespace VoidCore::VPAK
         return mountedAny;
     }
 
-    bool AssetPakReader::MountSingle(const std::string &pakPath, std::vector<std::string> &outDependencies)
+    bool VPAKReader::MountSingle(const std::string &pakPath, std::vector<std::string> &outDependencies)
     {
         auto archive = std::make_unique<MountedArchive>();
         archive->filePath = pakPath;
@@ -138,7 +138,7 @@ namespace VoidCore::VPAK
         return true;
     }
 
-    void AssetPakReader::RebuildLookupTable()
+    void VPAKReader::RebuildLookupTable()
     {
         m_Lookup.clear();
 
@@ -159,12 +159,12 @@ namespace VoidCore::VPAK
         }
     }
 
-    bool AssetPakReader::Exists(std::string_view assetPath) const
+    bool VPAKReader::Exists(std::string_view assetPath) const
     {
         return m_Lookup.contains(HashAssetPath(assetPath));
     }
 
-    bool AssetPakReader::ReadFile(std::string_view assetPath, std::vector<uint8_t> &outData)
+    bool VPAKReader::ReadFile(std::string_view assetPath, std::vector<uint8_t> &outData)
     {
         uint64_t hash = HashAssetPath(assetPath);
         auto it = m_Lookup.find(hash);
@@ -205,7 +205,7 @@ namespace VoidCore::VPAK
         }
     }
 
-    bool AssetPakReader::ReadTextFile(std::string_view assetPath, std::string &outText)
+    bool VPAKReader::ReadTextFile(std::string_view assetPath, std::string &outText)
     {
         std::vector<uint8_t> buffer;
         if (!ReadFile(assetPath, buffer))
@@ -215,7 +215,7 @@ namespace VoidCore::VPAK
         return true;
     }
 
-    std::vector<ArchiveFileInfo> AssetPakReader::ListAllFiles() const
+    std::vector<ArchiveFileInfo> VPAKReader::ListAllFiles() const
     {
         std::vector<ArchiveFileInfo> result;
         result.reserve(m_Lookup.size());
@@ -245,7 +245,7 @@ namespace VoidCore::VPAK
         return result;
     }
 
-    std::vector<ArchiveFileInfo> AssetPakReader::ListDirectory(std::string_view directoryPath, bool recursive) const
+    std::vector<ArchiveFileInfo> VPAKReader::ListDirectory(std::string_view directoryPath, bool recursive) const
     {
         std::string dir = NormalizePathString(directoryPath);
         std::string prefix = dir.empty() ? "" : (dir + "/");
@@ -267,7 +267,7 @@ namespace VoidCore::VPAK
         return result;
     }
 
-    std::vector<std::string> AssetPakReader::ListSubdirectories(std::string_view directoryPath) const
+    std::vector<std::string> VPAKReader::ListSubdirectories(std::string_view directoryPath) const
     {
         std::string dir = NormalizePathString(directoryPath);
         std::string prefix = dir.empty() ? "" : (dir + "/");

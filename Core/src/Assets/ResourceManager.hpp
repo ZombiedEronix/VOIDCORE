@@ -1,15 +1,11 @@
 #pragma once
 #include <map>
-#include <memory>
-#include <string>
-#include <vector>
 
 #include "File.hpp"
 #include "VPAKReading.hpp"
 #include "GarbageCollector/Ref.hpp"
 #include "Assets/AssetRegistry.hpp"
 #include "Debug.h"
-// #include "Font.hpp"
 
 class ResourceManager
 {
@@ -60,5 +56,5 @@ public:
 private:
 	inline static std::map<std::string, Ref<Object>> cache;
 	inline static std::map<std::string, Ref<VoidCore::Assets::File>> files;
-	inline static VoidCore::VPAK::AssetPakReader pakReader;
+	inline static VoidCore::VPAK::VPAKReader pakReader;
 };

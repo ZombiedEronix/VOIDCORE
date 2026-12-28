@@ -78,7 +78,7 @@ int main(int argc, char **argv)
     CollectDir(opts.engineAssets, filesToPack);
     CollectDir(opts.gameAssets, filesToPack);
 
-    VPAK::AssetPakWriter writer;
+    VPAK::VPAKWriter writer;
     writer.SetPriority(opts.priority);
     for (const auto &dep : opts.dependencies)
     {

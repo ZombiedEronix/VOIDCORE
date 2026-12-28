@@ -7,20 +7,26 @@
 #include "Debug.h"
 
 #include "IModule.hpp"
+#include "Assets/ResourceManager.hpp"
 
 namespace VoidCore::Core
 {
     using namespace VoidCore::SceneManagement;
 
-    void Engine::Initialize(int argc, char* argv[])
+    void Engine::Initialize(int argc, char *argv[])
     {
         if (!isInitialized)
         {
             PrintLogo();
             Debug::Log("Initializing VoidCore (C++20)");
-            
+
+            if (!ResourceManager::MountPak("gamedata.vpak"))
+            {
+                Debug::LogWarning("Failed to mount default 'gamedata.vpak'.");
+            }
+
             ModuleManager::Get().InitializeAll(argc, argv);
-            
+
             isInitialized = true;
         }
         else
@@ -48,7 +54,7 @@ namespace VoidCore::Core
         // Resetting all input values
         // Input::NewFrame();
         Time::Update();
-        
+
         float dt = static_cast<float>(Time::GetDeltaTime());
         ModuleManager::Get().UpdateAll(dt);
 
@@ -79,7 +85,7 @@ namespace VoidCore::Core
         Debug::Log("Engine is shutting down.");
         isRunning = false;
         SceneManager::UnloadScene();
-        
+
         ModuleManager::Get().ShutdownAll();
 
         // ResourceManager::Clear();

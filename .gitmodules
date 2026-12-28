@@ -1,7 +1,3 @@
-[submodule "libs/Jolt"]
-	path = Physics/Jolt/libs/Jolt
-	url = https://github.com/jrouwe/JoltPhysics.git
-	shallow = true
 [submodule "libs/glm"]
 	path = Math/libs/glm
 	url = https://github.com/g-truc/glm
@@ -26,3 +22,7 @@
 	path = Modules/Platforms/SDL3/libs/SDL3
 	url = https://github.com/libsdl-org/SDL.git
 	shallow = true
+[submodule "Modules/Physics/Jolt/libs/Jolt"]
+	path = Modules/Physics/Jolt/libs/Jolt
+	url = https://github.com/jrouwe/JoltPhysics.git
+	branch = master

@@ -5,7 +5,7 @@
 
 namespace VoidCore::VPAK
 {
-    std::string AssetPakWriter::NormalizeArchivePath(std::string_view path)
+    std::string VPAKWriter::NormalizeArchivePath(std::string_view path)
     {
         path = NormalizeAssetPathView(path);
         std::string result(path);
@@ -15,14 +15,14 @@ namespace VoidCore::VPAK
         return result;
     }
 
-    void AssetPakWriter::AddDependency(std::string_view relativePakPath)
+    void VPAKWriter::AddDependency(std::string_view relativePakPath)
     {
         std::string dep(relativePakPath);
         std::replace(dep.begin(), dep.end(), '\\', '/');
         m_Dependencies.push_back(std::move(dep));
     }
 
-    bool AssetPakWriter::AddFileFromDisk(std::string_view archivePath, const std::string &diskPath, bool compress)
+    bool VPAKWriter::AddFileFromDisk(std::string_view archivePath, const std::string &diskPath, bool compress)
     {
         std::ifstream file(diskPath, std::ios::binary | std::ios::ate);
         if (!file.is_open())
@@ -41,7 +41,7 @@ namespace VoidCore::VPAK
         return true;
     }
 
-    void AssetPakWriter::AddFileFromMemory(std::string_view archivePath, const std::vector<uint8_t> &data, bool compress)
+    void VPAKWriter::AddFileFromMemory(std::string_view archivePath, const std::vector<uint8_t> &data, bool compress)
     {
         std::string normPath = NormalizeArchivePath(archivePath);
         uint64_t hash = HashAssetPath(normPath);
@@ -88,7 +88,7 @@ namespace VoidCore::VPAK
             m_Files.push_back(std::move(pending));
     }
 
-    bool AssetPakWriter::Build(const std::string &outputPakPath)
+    bool VPAKWriter::Build(const std::string &outputPakPath)
     {
         std::ofstream out(outputPakPath, std::ios::binary);
         if (!out.is_open())

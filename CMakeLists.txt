@@ -14,10 +14,10 @@ endif()
 
 #============================================================
 option(VOID_NO_AUDIO "Disable audio subsystem" OFF)
-# option(VOID_BUILD_VEDITOR "Allow build VEditor" OFF)
-# option(VOID_BUILD_TESTS "Allow build Test applications" OFF)
 
 option(VOID_HEADLESS "Headless mode (Server)" OFF)
+option(VOID_BUILD_TESTS "Allow build Test applications" OFF)
+
 
 if(VOID_HEADLESS)
     set(VOID_WINDOW_BACKEND "None")
@@ -135,7 +135,9 @@ add_subdirectory(Formats/VCSP)
 #=================LIBRARIES=================#
 
 #=================Tests=================#
-add_subdirectory(Tests/CubeRender)
+if(VOID_BUILD_TESTS)
+    add_subdirectory(Tests/CubeRender)
+endif()
 #=================Tests=================#
 
 

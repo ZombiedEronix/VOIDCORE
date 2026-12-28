@@ -20,14 +20,14 @@ namespace VoidCore::VPAK
         CompressionType compression = CompressionType::None;
     };
 
-    class AssetPakReader
+    class VPAKReader
     {
     public:
-        AssetPakReader() = default;
-        ~AssetPakReader() = default;
+        VPAKReader() = default;
+        ~VPAKReader() = default;
 
-        AssetPakReader(const AssetPakReader &) = delete;
-        AssetPakReader &operator=(const AssetPakReader &) = delete;
+        VPAKReader(const VPAKReader &) = delete;
+        VPAKReader &operator=(const VPAKReader &) = delete;
 
         bool Mount(const std::string &pakPath, bool autoMountDependencies = true);
         void UnmountAll();
