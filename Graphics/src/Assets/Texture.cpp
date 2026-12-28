@@ -77,34 +77,3 @@ Texture::Texture(const uint8_t *fileData, size_t dataSize, const char *debugName
 	if (pixels)
 		stbi_image_free(pixels);
 }
-
-Texture::Texture(const char *filename, bool srgb)
-{
-	stbi_set_flip_vertically_on_load(true);
-
-	int channels = 0;
-	unsigned char *pixels = stbi_load(filename, &widthTexture, &heightTexture, &channels, 4);
-
-	unsigned char whitePixel[4] = {255, 255, 255, 255};
-	const void *data = pixels;
-	if (!pixels)
-	{
-		Debug::LogError("Texture not found, using 1x1 white: ", filename);
-		widthTexture = 1;
-		heightTexture = 1;
-		data = whitePixel;
-	}
-
-	TextureDesc d;
-	d.width = static_cast<uint32_t>(widthTexture);
-	d.height = static_cast<uint32_t>(heightTexture);
-	d.mipLevels = 0;
-	d.format = srgb ? Format::RGBA8_SRGB : Format::RGBA8_UNORM;
-	d.usage = TextureUsage::Sampled;
-	d.initialData = data;
-	d.debugName = filename;
-	texture = GetDevice().CreateTexture(d);
-
-	if (pixels)
-		stbi_image_free(pixels);
-}

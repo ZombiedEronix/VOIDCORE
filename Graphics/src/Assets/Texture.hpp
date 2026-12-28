@@ -9,7 +9,6 @@ class Texture : public Object
 public:
 	int widthTexture = 0, heightTexture = 0;
 
-	explicit Texture(const char *filename, bool srgb = false);
 	explicit Texture(const uint8_t *rawPixels, int width, int height, const char *debugName, bool srgb = false);
 	
 	Texture(const uint8_t *data, size_t size, const char *debugName, bool srgb = false);

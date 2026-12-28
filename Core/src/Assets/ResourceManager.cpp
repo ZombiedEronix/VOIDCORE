@@ -15,19 +15,12 @@ const Ref<VoidCore::Assets::File> ResourceManager::GetFile(const std::string &pa
 	}
 
 	std::vector<uint8_t> buffer;
-	if (!pakReader.ReadFile(path, buffer))
-	{
-		std::ifstream diskFile(path, std::ios::binary | std::ios::ate);
-		if (!diskFile.is_open())
-			return nullptr;
+	bool success = pakReader.ReadFile(path, buffer);
 
-		std::streamsize size = diskFile.tellg();
-		if (size > 0)
-		{
-			diskFile.seekg(0, std::ios::beg);
-			buffer.resize(static_cast<size_t>(size));
-			diskFile.read(reinterpret_cast<char *>(buffer.data()), size);
-		}
+	if (!success || buffer.empty())
+	{
+		Debug::LogError("ResourceManager: File is empty or failed to read -> " + path);
+		return nullptr;
 	}
 
 	Ref<VoidCore::Assets::File> asset = new VoidCore::Assets::File(path, std::move(buffer));

@@ -134,9 +134,13 @@ add_subdirectory(Formats/VCMT)
 add_subdirectory(Formats/VCSP)
 #=================LIBRARIES=================#
 
+#=================Tests=================#
+add_subdirectory(Tests/CubeRender)
+#=================Tests=================#
+
+
 #=================Utils=================#
 add_subdirectory(Tools/VoidPacker)
-add_subdirectory(Tools/VEditor)
 add_subdirectory(Tools/VPAKTree)
 #=================Utils=================#
 
