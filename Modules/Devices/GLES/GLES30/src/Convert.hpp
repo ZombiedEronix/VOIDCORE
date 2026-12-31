@@ -1,9 +1,9 @@
 #pragma once
 // Everything that turns RHI-enums into GLenums lives ONLY here.
-#include <glad/gl.h>
+#include <glad/gles2.h>
 #include "Device/RHITypes.hpp"
 
-namespace VoidCore::RHI::OpenGL
+namespace VoidCore::RHI::GLES30
 {
     struct GLTextureFormat
     {
@@ -20,7 +20,7 @@ namespace VoidCore::RHI::OpenGL
         case Format::RG8_UNORM:         return {GL_RG8, GL_RG, GL_UNSIGNED_BYTE};
         case Format::RGBA8_UNORM:       return {GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE};
         case Format::RGBA8_SRGB:        return {GL_SRGB8_ALPHA8, GL_RGBA, GL_UNSIGNED_BYTE};
-        case Format::BGRA8_UNORM:       return {GL_RGBA8, GL_BGRA, GL_UNSIGNED_BYTE};
+        // case Format::BGRA8_UNORM:       return {GL_RGBA8, GL_BGRA, GL_UNSIGNED_BYTE}; //NOT SUPPORT
         case Format::R16_FLOAT:         return {GL_R16F, GL_RED, GL_HALF_FLOAT};
         case Format::RG16_FLOAT:        return {GL_RG16F, GL_RG, GL_HALF_FLOAT};
         case Format::RGBA16_FLOAT:      return {GL_RGBA16F, GL_RGBA, GL_HALF_FLOAT};

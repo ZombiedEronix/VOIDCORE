@@ -33,7 +33,7 @@ if(WIN32)
     endif()
 else()
     find_package(PkgConfig REQUIRED)
-    pkg_check_modules(SHADERC REQUIRED IMPORTED_TARGET shaderc)
+    pkg_check_modules(SHADERC REQUIRED QUIET IMPORTED_TARGET shaderc)
     add_library(shaderc_target ALIAS PkgConfig::SHADERC)
 endif()
 

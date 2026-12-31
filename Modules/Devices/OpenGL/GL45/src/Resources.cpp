@@ -1,11 +1,11 @@
-#include "OpenGLResources.hpp"
-#include "OpenGLConvert.hpp"
+#include "Resources.hpp"
+#include "Convert.hpp"
 #include "Debug.h"
 
 #include <algorithm>
 #include <string>
 
-namespace VoidCore::RHI::OpenGL
+namespace VoidCore::RHI::GL45
 {
     static void Label(GLenum type, GLuint id, const char *name)
     {
@@ -14,7 +14,7 @@ namespace VoidCore::RHI::OpenGL
     }
 
     // ------------------------------------------------------------- Buffer ---
-    GLBuffer::GLBuffer(const BufferDesc &desc) : m_desc(desc)
+    Buffer::Buffer(const BufferDesc &desc) : m_desc(desc)
     {
         m_desc.initialData = nullptr; // the pointer belongs to the caller
         glCreateBuffers(1, &m_id);
@@ -25,13 +25,13 @@ namespace VoidCore::RHI::OpenGL
         Label(GL_BUFFER, m_id, desc.debugName);
     }
 
-    GLBuffer::~GLBuffer()
+    Buffer::~Buffer()
     {
         glDeleteBuffers(1, &m_id);
     }
 
     // ------------------------------------------------------------ Texture ---
-    GLTexture::GLTexture(const TextureDesc &desc) : m_desc(desc)
+    Texture::Texture(const TextureDesc &desc) : m_desc(desc)
     {
         m_desc.initialData = nullptr;
 
@@ -60,13 +60,13 @@ namespace VoidCore::RHI::OpenGL
         Label(GL_TEXTURE, m_id, desc.debugName);
     }
 
-    GLTexture::~GLTexture()
+    Texture::~Texture()
     {
         glDeleteTextures(1, &m_id);
     }
 
     // ------------------------------------------------------------ Sampler ---
-    GLSampler::GLSampler(const SamplerDesc &desc) : m_desc(desc)
+    Sampler::Sampler(const SamplerDesc &desc) : m_desc(desc)
     {
         glCreateSamplers(1, &m_id);
         glSamplerParameteri(m_id, GL_TEXTURE_MIN_FILTER, ToGLMinFilter(desc.minFilter, desc.mipFilter));
@@ -80,13 +80,13 @@ namespace VoidCore::RHI::OpenGL
         Label(GL_SAMPLER, m_id, desc.debugName);
     }
 
-    GLSampler::~GLSampler()
+    Sampler::~Sampler()
     {
         glDeleteSamplers(1, &m_id);
     }
 
     // ------------------------------------------------------------- Shader ---
-    GLShader::GLShader(const ShaderDesc &desc) : m_stage(desc.stage)
+    Shader::Shader(const ShaderDesc &desc) : m_stage(desc.stage)
     {
         m_id = glCreateShader(desc.stage == ShaderStage::Vertex ? GL_VERTEX_SHADER : GL_FRAGMENT_SHADER);
 
@@ -119,13 +119,13 @@ namespace VoidCore::RHI::OpenGL
         Label(GL_SHADER, m_id, desc.debugName);
     }
 
-    GLShader::~GLShader()
+    Shader::~Shader()
     {
         glDeleteShader(m_id);
     }
 
     // ----------------------------------------------------------- Pipeline ---
-    GLPipeline::GLPipeline(const GraphicsPipelineDesc &desc)
+    Pipeline::Pipeline(const GraphicsPipelineDesc &desc)
         : m_topology(ToGL(desc.topology)),
           m_raster(desc.rasterizer),
           m_depth(desc.depth),
@@ -134,8 +134,8 @@ namespace VoidCore::RHI::OpenGL
         for (uint32_t i = 0; i < kMaxColorTargets; ++i)
             m_blend[i] = desc.blend[i];
 
-        auto *vs = static_cast<GLShader *>(desc.vertexShader);
-        auto *fs = static_cast<GLShader *>(desc.fragmentShader);
+        auto *vs = static_cast<Shader *>(desc.vertexShader);
+        auto *fs = static_cast<Shader *>(desc.fragmentShader);
         if (!vs || !fs || !vs->IsValid() || !fs->IsValid())
         {
             Debug::LogError("[GL] CreatePipeline: invalid shaders");
@@ -183,7 +183,7 @@ namespace VoidCore::RHI::OpenGL
         m_valid = true;
     }
 
-    GLPipeline::~GLPipeline()
+    Pipeline::~Pipeline()
     {
         if (m_program)
         {
@@ -195,7 +195,7 @@ namespace VoidCore::RHI::OpenGL
         }
     }
 
-    void GLPipeline::Apply() const
+    void Pipeline::Apply() const
     {
         glUseProgram(m_program);
         glBindVertexArray(m_vao);

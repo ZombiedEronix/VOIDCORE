@@ -1,20 +1,20 @@
 #pragma once
-#include <glad/gl.h>
+#include <glad/gles2.h>
 #include <memory>
 #include <string>
 
 #include "Device/IRenderDevice.hpp"
-#include "OpenGLCommandList.hpp"
+#include "CommandList.hpp"
 #include "Platform/IGraphicsContext.hpp"
 #include "Platform/IWindow.hpp"
 
-namespace VoidCore::RHI::OpenGL
+namespace VoidCore::RHI::GLES30
 {
-    class OpenGLDevice : public IRenderDevice
+    class Device : public IRenderDevice
     {
     public:
-        OpenGLDevice() = default;
-        ~OpenGLDevice() override;
+        Device() = default;
+        ~Device() override;
 
         bool Initialize(VoidCore::Platform::IWindow *window, const DeviceDesc &desc) override;
 
@@ -39,6 +39,6 @@ namespace VoidCore::RHI::OpenGL
         std::unique_ptr<VoidCore::Platform::IGraphicsContext> m_context;
         DeviceCaps m_caps;
         std::string m_deviceName;
-        std::unique_ptr<GLCommandList> m_cmd;
+        std::unique_ptr<CommandList> m_cmd;
     };
 }

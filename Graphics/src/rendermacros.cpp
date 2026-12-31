@@ -53,6 +53,9 @@ namespace VoidCore::Rendering
                 {
                     if (mainWin->ShouldClose())
                     {
+                        s_renderer.reset();
+                        m_renderDevice.reset();
+                        VoidCore::RHI::SetDevice(nullptr);
                         VoidCore::Core::Engine::ShutDown();
                         return;
                     }
@@ -67,9 +70,6 @@ namespace VoidCore::Rendering
 
         void Shutdown() override
         {
-            s_renderer.reset();
-            m_renderDevice.reset();
-            VoidCore::RHI::SetDevice(nullptr);
         }
 
     private:
@@ -92,7 +92,8 @@ namespace VoidCore::Rendering
                 for (auto &objRef : scene->gameObjects)
                 {
                     GameObject *obj = objRef.Get();
-                    if (!obj) continue;
+                    if (!obj)
+                        continue;
                     if (!activeCam)
                     {
                         if (auto *cam = obj->GetComponent<Camera>())
@@ -110,7 +111,7 @@ namespace VoidCore::Rendering
 
             uint32_t w = 1280;
             uint32_t h = 720;
-            auto* mainWin = VoidCore::Platform::WindowManager::GetMainWindow();
+            auto *mainWin = VoidCore::Platform::WindowManager::GetMainWindow();
             if (mainWin)
             {
                 auto size = mainWin->GetSize();

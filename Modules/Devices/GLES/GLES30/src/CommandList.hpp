@@ -1,24 +1,24 @@
 #pragma once
-#include <glad/gl.h>
+#include <glad/gles2.h>
 #include "Device/ICommandList.hpp"
-#include "OpenGLResources.hpp"
+#include "Resources.hpp"
 
 namespace VoidCore::Platform
 {
     class IWindow;
 }
 
-namespace VoidCore::RHI::OpenGL
+namespace VoidCore::RHI::GLES30
 {
     // In GL, commands are executed immediately, so "writing" is just calls to gl*.
     // The state (current pipeline, vertex/index buffers) is cached here,
     // so that the RHI contract is the same as that of Vulkan/Metal: order
     // SetPipeline / SetVertexBuffer is not important, everything is applied before Draw.
-    class GLCommandList final : public ICommandList
+    class CommandList final : public ICommandList
     {
     public:
-        explicit GLCommandList(VoidCore::Platform::IWindow *window);
-        ~GLCommandList() override;
+        explicit CommandList(VoidCore::Platform::IWindow *window);
+        ~CommandList() override;
 
         void UpdateBuffer(IBuffer *buffer, const void *data, uint64_t size, uint64_t offset) override;
 
@@ -48,16 +48,16 @@ namespace VoidCore::RHI::OpenGL
 
         struct VertexBinding
         {
-            const GLBuffer *buffer = nullptr;
+            const Buffer *buffer = nullptr;
             uint64_t offset = 0;
         };
 
         VoidCore::Platform::IWindow *m_window;
         GLuint m_fbo = 0; // reusable FBO for offscreen passes
 
-        const GLPipeline *m_pipeline = nullptr;
+        const Pipeline *m_pipeline = nullptr;
         VertexBinding m_vertexBuffers[kMaxVertexBuffers];
-        const GLBuffer *m_indexBuffer = nullptr;
+        const Buffer *m_indexBuffer = nullptr;
         IndexType m_indexType = IndexType::UInt32;
         uint64_t m_indexOffset = 0;
 

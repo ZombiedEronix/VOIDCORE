@@ -1,25 +1,24 @@
-#include "OpenGLCommandList.hpp"
-#include "OpenGLConvert.hpp"
+#include "CommandList.hpp"
+#include "Convert.hpp"
 #include "Debug.h"
-#include <cstdint>
 
 #include "Platform/IWindow.hpp"
 
 using namespace VoidCore::Platform;
 
-namespace VoidCore::RHI::OpenGL
+namespace VoidCore::RHI::GLES30
 {
-    GLCommandList::GLCommandList(IWindow *window) : m_window(window)
+    CommandList::CommandList(IWindow *window) : m_window(window)
     {
-        glCreateFramebuffers(1, &m_fbo);
+        glGenFramebuffers(1, &m_fbo);
     }
 
-    GLCommandList::~GLCommandList()
+    CommandList::~CommandList()
     {
         glDeleteFramebuffers(1, &m_fbo);
     }
 
-    void GLCommandList::ResetBindings()
+    void CommandList::ResetBindings()
     {
         m_pipeline = nullptr;
         for (auto &vb : m_vertexBuffers)
@@ -30,12 +29,9 @@ namespace VoidCore::RHI::OpenGL
     }
 
     // ------------------------------------------------------------- upload ---
-    void GLCommandList::UpdateBuffer(IBuffer *buffer, const void *data, uint64_t size, uint64_t offset)
+    void CommandList::UpdateBuffer(IBuffer *buffer, const void *data, uint64_t size, uint64_t offset)
     {
-        if (m_inPass)
-            Debug::LogWarning("[RHI] UpdateBuffer inside render pass — запрещено контрактом (Vulkan/Metal так не умеют)");
-
-        auto *glBuf = static_cast<GLBuffer *>(buffer);
+        auto *glBuf = static_cast<Buffer *>(buffer);
         if (!glBuf || !data || size == 0)
             return;
         if (glBuf->GetDesc().memory != MemoryType::Dynamic)
@@ -43,11 +39,13 @@ namespace VoidCore::RHI::OpenGL
             Debug::LogError("[RHI] UpdateBuffer: buffer is not MemoryType::Dynamic");
             return;
         }
-        glNamedBufferSubData(glBuf->Handle(), static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(size), data);
+        glBindBuffer(GL_COPY_WRITE_BUFFER, glBuf->Handle());
+        glBufferSubData(GL_COPY_WRITE_BUFFER, static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(size), data);
+        glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
     }
 
     // -------------------------------------------------------- render pass ---
-    void GLCommandList::BeginRenderPass(const RenderPassDesc &desc)
+    void CommandList::BeginRenderPass(const RenderPassDesc &desc)
     {
         ResetBindings();
         m_inPass = true;
@@ -63,17 +61,21 @@ namespace VoidCore::RHI::OpenGL
 
         if (!offscreen)
         {
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
             width = m_window->GetWidth();
             height = m_window->GetHeight();
         }
         else
         {
             fbo = m_fbo;
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
+
             GLenum drawBuffers[kMaxColorTargets];
             for (uint32_t i = 0; i < desc.colorCount; ++i)
             {
-                auto *tex = static_cast<GLTexture *>(desc.colors[i].texture);
-                glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0 + i, tex ? tex->Handle() : 0, 0);
+                auto *tex = static_cast<Texture *>(desc.colors[i].texture);
+                glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i,
+                                       GL_TEXTURE_2D, tex ? tex->Handle() : 0, 0);
                 drawBuffers[i] = GL_COLOR_ATTACHMENT0 + i;
                 if (tex && i == 0)
                 {
@@ -81,14 +83,15 @@ namespace VoidCore::RHI::OpenGL
                     height = static_cast<int>(tex->GetDesc().height);
                 }
             }
-            glNamedFramebufferDrawBuffers(fbo, static_cast<GLsizei>(desc.colorCount), drawBuffers);
+            glDrawBuffers(static_cast<GLsizei>(desc.colorCount), drawBuffers);
 
-            auto *depthTex = static_cast<GLTexture *>(desc.depth.texture);
+            auto *depthTex = static_cast<Texture *>(desc.depth.texture);
             const GLenum depthAttachment =
                 (depthTex && depthTex->GetDesc().format == Format::D24_UNORM_S8_UINT)
                     ? GL_DEPTH_STENCIL_ATTACHMENT
                     : GL_DEPTH_ATTACHMENT;
-            glNamedFramebufferTexture(fbo, depthAttachment, depthTex ? depthTex->Handle() : 0, 0);
+            glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, depthAttachment,
+                                   GL_TEXTURE_2D, depthTex ? depthTex->Handle() : 0, 0);
             if (width == 0 && depthTex)
             {
                 width = static_cast<int>(depthTex->GetDesc().width);
@@ -96,27 +99,23 @@ namespace VoidCore::RHI::OpenGL
             }
         }
 
-        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
-
-        // We reset everything that could interfere with clear, and set the full viewport/scissor.
         glEnable(GL_SCISSOR_TEST);
         glScissor(0, 0, width, height);
         glViewport(0, 0, width, height);
-        glDepthRange(0.0, 1.0);
+        glDepthRangef(0.0f, 1.0f);
         glDepthMask(GL_TRUE);
-        for (uint32_t i = 0; i < desc.colorCount; ++i)
-            glColorMaski(i, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
         for (uint32_t i = 0; i < desc.colorCount; ++i)
         {
             if (desc.colors[i].loadOp == LoadOp::Clear)
-                glClearNamedFramebufferfv(fbo, GL_COLOR, static_cast<GLint>(i), desc.colors[i].clearColor);
+                glClearBufferfv(GL_COLOR, static_cast<GLint>(i), desc.colors[i].clearColor);
         }
         if (desc.hasDepth && desc.depth.loadOp == LoadOp::Clear)
-            glClearNamedFramebufferfv(fbo, GL_DEPTH, 0, &desc.depth.clearDepth);
+            glClearBufferfv(GL_DEPTH, 0, &desc.depth.clearDepth);
     }
 
-    void GLCommandList::EndRenderPass()
+    void CommandList::EndRenderPass()
     {
         if (!m_inPass)
             return;
@@ -127,9 +126,9 @@ namespace VoidCore::RHI::OpenGL
     }
 
     // -------------------------------------------------------------- state ---
-    void GLCommandList::SetPipeline(IPipeline *pipeline)
+    void CommandList::SetPipeline(IPipeline *pipeline)
     {
-        auto *p = static_cast<GLPipeline *>(pipeline);
+        auto *p = static_cast<Pipeline *>(pipeline);
         if (p == m_pipeline)
             return;
         m_pipeline = p;
@@ -137,44 +136,44 @@ namespace VoidCore::RHI::OpenGL
             return;
 
         p->Apply();
-        // Each pipeline has its own VAO → rebind the buffers lazily, to Draw.
         m_vertexDirty = (1u << kMaxVertexBuffers) - 1u;
         m_indexDirty = true;
     }
 
-    void GLCommandList::SetViewport(const Viewport &vp)
+    void CommandList::SetViewport(const Viewport &vp)
     {
-        glViewportIndexedf(0, vp.x, vp.y, vp.width, vp.height);
-        glDepthRangeIndexed(0, vp.minDepth, vp.maxDepth);
+        glViewport(static_cast<GLint>(vp.x), static_cast<GLint>(vp.y),
+                   static_cast<GLsizei>(vp.width), static_cast<GLsizei>(vp.height));
+        glDepthRangef(vp.minDepth, vp.maxDepth);
     }
 
-    void GLCommandList::SetScissor(const ScissorRect &r)
+    void CommandList::SetScissor(const ScissorRect &r)
     {
         glScissor(r.x, r.y, static_cast<GLsizei>(r.width), static_cast<GLsizei>(r.height));
     }
 
     // ---------------------------------------------------------- resources ---
-    void GLCommandList::SetVertexBuffer(uint32_t slot, IBuffer *buffer, uint64_t offset)
+    void CommandList::SetVertexBuffer(uint32_t slot, IBuffer *buffer, uint64_t offset)
     {
         if (slot >= kMaxVertexBuffers)
             return;
-        m_vertexBuffers[slot] = {static_cast<GLBuffer *>(buffer), offset};
+        m_vertexBuffers[slot] = {static_cast<Buffer *>(buffer), offset};
         m_vertexDirty |= (1u << slot);
     }
 
-    void GLCommandList::SetIndexBuffer(IBuffer *buffer, IndexType type, uint64_t offset)
+    void CommandList::SetIndexBuffer(IBuffer *buffer, IndexType type, uint64_t offset)
     {
-        m_indexBuffer = static_cast<GLBuffer *>(buffer);
+        m_indexBuffer = static_cast<Buffer *>(buffer);
         m_indexType = type;
         m_indexOffset = offset;
         m_indexDirty = true;
     }
 
-    void GLCommandList::SetUniformBuffer(uint32_t slot, IBuffer *buffer, uint64_t offset, uint64_t size)
+    void CommandList::SetUniformBuffer(uint32_t slot, IBuffer *buffer, uint64_t offset, uint64_t size)
     {
         if (slot >= kMaxUniformBuffers)
             return;
-        auto *b = static_cast<GLBuffer *>(buffer);
+        auto *b = static_cast<Buffer *>(buffer);
         if (!b)
         {
             glBindBufferBase(GL_UNIFORM_BUFFER, slot, 0);
@@ -186,90 +185,91 @@ namespace VoidCore::RHI::OpenGL
                           static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(size));
     }
 
-    void GLCommandList::SetTexture(uint32_t slot, ITexture *texture, ISampler *sampler)
+    void CommandList::SetTexture(uint32_t slot, ITexture *texture, ISampler *sampler)
     {
         if (slot >= kMaxTextureSlots)
             return;
-        auto *t = static_cast<GLTexture *>(texture);
-        auto *s = static_cast<GLSampler *>(sampler);
-        glBindTextureUnit(slot, t ? t->Handle() : 0);
+        auto *t = static_cast<Texture *>(texture);
+        auto *s = static_cast<Sampler *>(sampler);
+
+        glActiveTexture(GL_TEXTURE0 + slot);
+        glBindTexture(GL_TEXTURE_2D, t ? t->Handle() : 0);
         glBindSampler(slot, s ? s->Handle() : 0);
     }
 
-    //Experimental
-    void GLCommandList::UpdateTexture(ITexture *texture, const void *data, uint32_t width, uint32_t height)
+    void CommandList::UpdateTexture(ITexture *texture, const void *data, uint32_t width, uint32_t height)
     {
-        // assert(!inRenderPass && "UpdateTexture must be called outside a RenderPass!");
         if (!texture || !data)
             return;
 
-        auto *glTex = static_cast<GLTexture *>(texture);
+        auto *glTex = static_cast<Texture *>(texture);
 
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glBindTexture(GL_TEXTURE_2D, glTex->Handle());
 
         GLenum glFormat = (glTex->GetDesc().format == Format::R8_UNORM) ? GL_RED : GL_RGBA;
-        glTextureSubImage2D(glTex->GetNativeHandle(), 0, 0, 0, width, height, glFormat, GL_UNSIGNED_BYTE, data);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, glFormat, GL_UNSIGNED_BYTE, data);
 
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     }
 
-    void GLCommandList::FlushVertexState()
+    void CommandList::FlushVertexState()
     {
         if (!m_pipeline)
             return;
-        const GLuint vao = m_pipeline->VAO();
 
-        for (uint32_t slot = 0; slot < kMaxVertexBuffers; ++slot)
-        {
-            if (!(m_vertexDirty & (1u << slot)))
-                continue;
-            const VertexBinding &vb = m_vertexBuffers[slot];
-            glVertexArrayVertexBuffer(vao, slot, vb.buffer ? vb.buffer->Handle() : 0,
-                                      static_cast<GLintptr>(vb.offset),
-                                      static_cast<GLsizei>(m_pipeline->Stride(slot)));
-        }
         m_vertexDirty = 0;
 
         if (m_indexDirty)
         {
-            glVertexArrayElementBuffer(vao, m_indexBuffer ? m_indexBuffer->Handle() : 0);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexBuffer ? m_indexBuffer->Handle() : 0);
             m_indexDirty = false;
         }
     }
 
     // ------------------------------------------------------------- draws ---
-    void GLCommandList::Draw(uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance)
+    void CommandList::Draw(uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance)
     {
+        (void)firstInstance;
         if (!m_pipeline)
             return;
         FlushVertexState();
-        glDrawArraysInstancedBaseInstance(m_pipeline->Topology(), static_cast<GLint>(firstVertex),
-                                          static_cast<GLsizei>(vertexCount),
-                                          static_cast<GLsizei>(instanceCount), firstInstance);
+        glDrawArraysInstanced(m_pipeline->Topology(), static_cast<GLint>(firstVertex),
+                              static_cast<GLsizei>(vertexCount),
+                              static_cast<GLsizei>(instanceCount));
     }
 
-    void GLCommandList::DrawIndexed(uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex,
+    void CommandList::DrawIndexed(uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex,
                                     int32_t vertexOffset, uint32_t firstInstance)
     {
+        (void)vertexOffset;
+        (void)firstInstance;
         if (!m_pipeline || !m_indexBuffer)
             return;
         FlushVertexState();
         const uintptr_t byteOffset = static_cast<uintptr_t>(m_indexOffset) +
                                      static_cast<uintptr_t>(firstIndex) * IndexSize(m_indexType);
-        glDrawElementsInstancedBaseVertexBaseInstance(
+        glDrawElementsInstanced(
             m_pipeline->Topology(), static_cast<GLsizei>(indexCount), ToGL(m_indexType),
-            reinterpret_cast<const void *>(byteOffset), static_cast<GLsizei>(instanceCount),
-            vertexOffset, firstInstance);
+            reinterpret_cast<const void *>(byteOffset), static_cast<GLsizei>(instanceCount));
     }
 
     // -------------------------------------------------------------- debug ---
-    void GLCommandList::PushDebugGroup(const char *name)
+    void CommandList::PushDebugGroup(const char *name)
     {
-        glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 0, -1, name);
+#if defined(GL_KHR_debug)
+        if (GLAD_GL_KHR_debug)
+            glPushDebugGroupKHR(GL_DEBUG_SOURCE_APPLICATION_KHR, 0, -1, name);
+#else
+        (void)name;
+#endif
     }
 
-    void GLCommandList::PopDebugGroup()
+    void CommandList::PopDebugGroup()
     {
-        glPopDebugGroup();
+#if defined(GL_KHR_debug)
+        if (GLAD_GL_KHR_debug)
+            glPopDebugGroupKHR();
+#endif
     }
 }

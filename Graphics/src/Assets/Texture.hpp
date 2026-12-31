@@ -17,8 +17,6 @@ public:
 	VoidCore::RHI::ISampler *GetSampler() const;
 	void SetSampler(VoidCore::RHI::VRef<VoidCore::RHI::ISampler> s) { sampler = std::move(s); }
 
-	static Ref<Texture> GetWhiteTexture();
-
 private:
 	VoidCore::RHI::VRef<VoidCore::RHI::ITexture> texture;
 	VoidCore::RHI::VRef<VoidCore::RHI::ISampler> sampler; // nullptr → common by default

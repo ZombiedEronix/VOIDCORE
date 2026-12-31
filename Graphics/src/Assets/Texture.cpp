@@ -6,30 +6,10 @@ using namespace VoidCore::RHI;
 static VoidCore::RHI::VRef<ISampler> s_defaultSampler;
 static Ref<Texture> s_whiteTexture;
 
-Ref<Texture> Texture::GetWhiteTexture()
-{
-	if (!s_whiteTexture)
-	{
-		uint8_t white[4] = {255, 255, 255, 255};
-		s_whiteTexture = new Texture(white, 1, 1, "WhiteTexture", false);
-	}
-	return s_whiteTexture;
-}
-
-static ISampler *DefaultSampler()
-{
-	if (!s_defaultSampler)
-	{
-		SamplerDesc sd; // linear + repeat
-		sd.debugName = "DefaultLinearRepeat";
-		s_defaultSampler = GetDevice().CreateSampler(sd);
-	}
-	return s_defaultSampler.get();
-}
 
 ISampler *Texture::GetSampler() const
 {
-	return sampler ? sampler.get() : DefaultSampler();
+	return sampler.get();
 }
 
 Texture::Texture(const uint8_t *rawPixels, int width, int height, const char *debugName, bool srgb)
