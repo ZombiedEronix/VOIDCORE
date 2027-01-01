@@ -4,7 +4,7 @@ add_library(lz4_static STATIC
     "${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4/lz4.h"
 )
 target_include_directories(lz4_static PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4/lib"
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/lz4"
 )
 #=================LZ4=================#
 
